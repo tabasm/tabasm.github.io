@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عيادة تَبسم">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-version" content="2026.12.04-1">
+<meta name="app-version" content="2026.12.04-2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عيادة تَبسم</title>
 <meta name="theme-color" content="#0E6B73">
@@ -511,7 +511,7 @@ ${vGd()}
 <h4>سجل الأرشفة</h4><div class="tw"><table><thead><tr><th>الشهر</th><th>تاريخ الإنشاء</th><th>الحالات</th><th>الحالة</th><th></th></tr></thead><tbody>${log.map((q,i)=>`<tr><td>${q.m}</td><td>${q.d}</td><td>${q.n}</td><td>${q.sent?'✓ أُرسل':'لم يُؤكَّد الإرسال'}</td><td><button class="sm" onclick="arSent(${i})">${q.sent?'إلغاء التأكيد':'تأكيد الإرسال'}</button></td></tr>`).join('')||'<tr><td colspan="5" class="em">لم تُنشأ أرشيفات بعد.</td></tr>'}</tbody></table></div>
 <div class="cd"><b>ملاحظات</b><p class="mut">لا يمكن للتطبيق إرسال الملف إلى تيليجرام تلقائياً، فالإرسال يحتاج ضغطة منك. الملف غير مشفّر، فأرسله إلى محادثتك الخاصة أو «الرسائل المحفوظة» ولا تشاركه مع أحد.</p></div>`}
 /* الحفظ السحابي - Google Drive (ربط مباشر بحساب كوكل) */
-const GCID_DEFAULT='';
+const GCID_DEFAULT='1584914336-fq4i2a9qhvltpsi9dvmetarhq4cmp168.apps.googleusercontent.com';
 const GDF='عيادة تبسم - النسخ الاحتياطية',GDK=30,GDX='\u0000gdx',GSC='https://www.googleapis.com/auth/drive.file',DAPI='https://www.googleapis.com/drive/v3/files',UAPI='https://www.googleapis.com/upload/drive/v3/files';
 let gdBusy=false,gdMsg='',gdHC=new Map(),gdSets=[],gTok=null,gExp=0;
 try{const t=JSON.parse(localStorage.getItem('gtk')||'null');if(t&&t[1]>Date.now()){gTok=t[0];gExp=t[1]}}catch(e){}
@@ -932,7 +932,7 @@ async function pdf(){
 }
 if(tab==='rx')pp();
 /* التحديث التلقائي */
-const APPV='2026.12.04-1';let upT=Date.now();
+const APPV='2026.12.04-2';let upT=Date.now();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{})}
 async function upChk(){
  if(!navigator.onLine||location.protocol!=='https:')return;
