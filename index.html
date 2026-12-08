@@ -1,16 +1,8 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#0E6B73">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="عيادة تَبسم">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-version" content="2026.12.04-2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عيادة تَبسم</title>
 <meta name="theme-color" content="#0E6B73">
@@ -94,7 +86,6 @@ tbody tr[onclick]{cursor:pointer}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const K='clinic_v3';
 async function DL(){
@@ -510,66 +501,28 @@ ${vGd()}
 <div class="cd${du?' rmd':''}"><b>${du?'📦 حان موعد أرشفة شهر '+du:'الأرشفة الشهرية'}</b><p class="mut">يُنشئ ملفاً مضغوطاً (zip) بكل معلومات العيادة وصورها، لحمايتها من الضياع إن تعطل الجهاز. التذكير يظهر في آخر 3 أيام من كل شهر حتى تؤكد الإرسال.</p><label>شهر الأرشيف<input id="arm" type="month" value="${du||cm}"></label><div class="row2"><button class="btn" onclick="arMake()">📦 إنشاء الأرشيف وإرساله</button><a class="btn s" target="_blank" rel="noopener" href="${tgLink(ph)}">فتح تيليجرام (${esc(ph)})</a></div><p class="mut">الخطوات: اضغط «إنشاء الأرشيف»، فتظهر قائمة المشاركة، اختر تيليجرام ثم محادثتك. وإن لم تظهر القائمة يُحفظ الملف، فافتح تيليجرام وأرفقه يدوياً. بعد الإرسال اضغط «تأكيد الإرسال» في السجل أدناه ليتوقف التذكير.</p></div>
 <h4>سجل الأرشفة</h4><div class="tw"><table><thead><tr><th>الشهر</th><th>تاريخ الإنشاء</th><th>الحالات</th><th>الحالة</th><th></th></tr></thead><tbody>${log.map((q,i)=>`<tr><td>${q.m}</td><td>${q.d}</td><td>${q.n}</td><td>${q.sent?'✓ أُرسل':'لم يُؤكَّد الإرسال'}</td><td><button class="sm" onclick="arSent(${i})">${q.sent?'إلغاء التأكيد':'تأكيد الإرسال'}</button></td></tr>`).join('')||'<tr><td colspan="5" class="em">لم تُنشأ أرشيفات بعد.</td></tr>'}</tbody></table></div>
 <div class="cd"><b>ملاحظات</b><p class="mut">لا يمكن للتطبيق إرسال الملف إلى تيليجرام تلقائياً، فالإرسال يحتاج ضغطة منك. الملف غير مشفّر، فأرسله إلى محادثتك الخاصة أو «الرسائل المحفوظة» ولا تشاركه مع أحد.</p></div>`}
-/* الحفظ السحابي - Google Drive (ربط مباشر بحساب كوكل) */
-const GCID_DEFAULT='1584914336-fq4i2a9qhvltpsi9dvmetarhq4cmp168.apps.googleusercontent.com';
-const GDF='عيادة تبسم - النسخ الاحتياطية',GDK=30,GDX='\u0000gdx',GSC='https://www.googleapis.com/auth/drive.file',DAPI='https://www.googleapis.com/drive/v3/files',UAPI='https://www.googleapis.com/upload/drive/v3/files';
-let gdBusy=false,gdMsg='',gdHC=new Map(),gdSets=[],gTok=null,gExp=0;
-try{const t=JSON.parse(localStorage.getItem('gtk')||'null');if(t&&t[1]>Date.now()){gTok=t[0];gExp=t[1]}}catch(e){}
-(function(){const h=location.hash;if(h.includes('access_token=')){const p=new URLSearchParams(h.slice(1));gTok=p.get('access_token');gExp=Date.now()+(+p.get('expires_in')||3600)*1000;try{localStorage.setItem('gtk',JSON.stringify([gTok,gExp]));localStorage.setItem('gd_linked','1')}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
+/* الحفظ السحابي - Google Drive */
+const GS='Google Drive',GDF='عيادة تبسم - النسخ الاحتياطية',GDK=30,GDX='\u0000gdx';
+let gdBusy=false,gdMsg='',gdHC=new Map(),gdM=null,gdSets=[];
+async function gdMcp(){if(gdM)return gdM;if(!(window.claude&&claude.use))return null;try{gdM=await claude.use('mcp')}catch(e){gdM=null}return gdM}
 function gdSt(){db.gd=db.gd||{};db.gd.up=db.gd.up||{};db.gd.log=db.gd.log||[];return db.gd}
-const gdCid=()=>((db.gd&&db.gd.cid)||GCID_DEFAULT||'').trim();
-const gdHasTok=()=>!!gTok&&Date.now()<gExp-60e3;
-function gdKeep(t,x){gTok=t;gExp=Date.now()+(+x||3600)*1000;try{localStorage.setItem('gtk',JSON.stringify([gTok,gExp]));localStorage.setItem('gd_linked','1')}catch(e){}const g=gdSt();if(!g.linked){g.linked=true;save()}}
-function gdToken(inter){
- return new Promise((res,rej)=>{
-  if(gdHasTok())return res(gTok);
-  if(!inter)return rej({code:'no_token'});
-  if(!gdCid())return rej({code:'no_cid'});
-  if(!(window.google&&google.accounts&&google.accounts.oauth2))return rej({code:'no_gis'});
-  try{google.accounts.oauth2.initTokenClient({client_id:gdCid(),scope:GSC,
-   callback:t=>{if(!t||t.error)return rej({code:'auth',message:t&&t.error});gdKeep(t.access_token,t.expires_in);res(gTok)},
-   error_callback:e=>rej({code:'auth',message:e&&e.type})
-  }).requestAccessToken({prompt:(db.gd&&db.gd.linked)?'':'consent'})}catch(e){rej({code:'auth',message:e&&e.message})}
- })}
-function gdRedirect(){
- if(!gdCid())return toast(gdErr({code:'no_cid'}));
- flushSave&&useIDB&&flushSave();
- const u=location.origin+location.pathname;
- location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:gdCid(),redirect_uri:u,response_type:'token',scope:GSC,include_granted_scopes:'true',prompt:(db.gd&&db.gd.linked)?'':'consent'});
-}
-function gdErr(e){const c=e&&e.code,m=String(e&&e.message||'');
- if(e instanceof TypeError||c==='net')return 'لا يوجد اتصال بالإنترنت، حاول عند توفره';
- return({no_cid:'أدخل «مفتاح ربط كوكل» (Client ID) في الأسفل أولاً',no_gis:'لم تُحمَّل خدمة كوكل، تأكد من الإنترنت ثم أعد فتح التطبيق',
-  auth:m==='popup_closed'?'أُغلقت نافذة كوكل قبل إكمال الدخول':m==='popup_failed_to_open'?'لم تُفتح نافذة كوكل، استخدم «طريقة دخول بديلة»':(m==='access_denied'?'لم تُمنح الموافقة على الوصول إلى كوكل درايف':'لم يكتمل تسجيل الدخول بكوكل: '+m.slice(0,80)),
-  no_token:'انتهت جلسة كوكل، اضغط «حفظ الآن» لتسجيل الدخول من جديد',
-  http:'رفضت كوكل العملية: '+m.slice(0,140)}[c])||('حدث خطأ: '+String(c||m||e).slice(0,140))}
-async function gdF(url,opt){
- opt=opt||{};const t=await gdToken(false);opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});
- let r;try{r=await fetch(url,opt)}catch(e){throw{code:'net'}}
- if(r.status===401){gTok=null;try{localStorage.removeItem('gtk')}catch(e){}throw{code:'no_token'}}
- if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw{code:'http',message:r.status+' '+m}}
- return r}
-const gdQ=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-async function gdList(q){let out=[],pt='';do{const r=await gdF(DAPI+'?'+new URLSearchParams({q,fields:'nextPageToken,files(id,name,modifiedTime)',pageSize:'1000',orderBy:'modifiedTime desc',spaces:'drive'})+(pt?'&pageToken='+encodeURIComponent(pt):''));const j=await r.json();out=out.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);return out}
-async function gdFolder(name,parent){
- const f=(await gdList("name = '"+gdQ(name)+"' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"+(parent?" and '"+gdQ(parent)+"' in parents":'')))[0];
- if(f)return f.id;
- const r=await gdF(DAPI+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({name,mimeType:'application/vnd.google-apps.folder'},parent?{parents:[parent]}:{}))});
- return (await r.json()).id}
-async function gdPut(name,parent,blob){
- const fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name,parents:[parent]})],{type:'application/json'}));fd.append('file',blob);
- const j=await (await gdF(UAPI+'?uploadType=multipart&fields=id',{method:'POST',body:fd})).json();
- if(!j.id)throw{code:'http',message:'لم يُرفع الملف'};return j.id}
-async function gdDirs(){const g=gdSt();if(!g.fid||!g.fok){g.fid=await gdFolder(GDF);g.iid=null}if(!g.iid)g.iid=await gdFolder('صور الأشعة والحالات',g.fid);g.fok=1;save();return g}
-function gdSet(t){gdMsg=t;const e=document.getElementById('gdm');if(e)e.textContent=t||gdLast();gdBan()}
+function gdErr(e){const c=e&&e.code;return({needs_reauth:'انتهى ربط كوكل درايف، أعد ربطه من إعدادات Claude ثم الموصلات (Connectors)',server_not_connected:'كوكل درايف غير مربوط بحسابك في Claude، اربطه من الإعدادات ثم الموصلات (Connectors)',selection_required:'اختر حساب كوكل درايف من النافذة التي ظهرت ثم أعد المحاولة',approval_required:'يحتاج الحفظ إلى موافقتك، اضغط الزر مرة أخرى ثم «سماح»',not_in_manifest:'لم تُمنح صلاحية كوكل درايف لهذا التطبيق، اضغط الزر ثم «سماح»',blocked_by_policy:'الصلاحية ممنوعة من إعدادات الحساب',server_unavailable:'خدمة كوكل لا تستجيب الآن، حاول بعد قليل',upstream_error:'تعذّر الاتصال بكوكل الآن، حاول بعد قليل',not_granted:'الحفظ السحابي يعمل فقط عند فتح التطبيق داخل Claude',capability_disabled:'الحفظ السحابي يعمل فقط عند فتح التطبيق داخل Claude',capability_removed:'الحفظ السحابي يعمل فقط عند فتح التطبيق داخل Claude',tool_error:'رفضت كوكل العملية: '+String(e&&e.message||'').slice(0,140)}[c])||('تعذّر الاتصال: '+String(c||(e&&e.message)||e).slice(0,140))}
+async function gdCall(tool,input){const m=await gdMcp();if(!m)throw{code:'not_granted'};const r=await m.callTool(GS,tool,input,{cache:false});let p=r.payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}return{p,r}}
+function gdSet(t){gdMsg=t;const e=document.getElementById('gdm');if(e)e.textContent=t||gdLast()}
 const gdT=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function gdLast(){const g=db.gd||{};return g.last?'آخر حفظ في كوكل درايف: '+gdT(g.last):'لم يُحفظ في كوكل درايف بعد'}
+const gdQ=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+async function gdFolder(title,parent){
+ const q="title = '"+gdQ(title)+"' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"+(parent?" and parentId = '"+gdQ(parent)+"'":'');
+ const {p}=await gdCall('search_files',{query:q,excludeContentSnippets:true,pageSize:5});
+ const f=p&&p.files&&p.files[0];if(f&&f.id)return f.id;
+ const c=(await gdCall('create_file',Object.assign({title,contentMimeType:'application/vnd.google-apps.folder'},parent?{parentId:parent}:{}))).p;
+ if(!c||!c.id)throw{code:'tool_error',message:'لم يُنشأ المجلد'};return c.id}
+async function gdDirs(){const g=gdSt();if(!g.fid){g.fid=await gdFolder(GDF);g.iid=null}if(!g.iid)g.iid=await gdFolder('صور الأشعة والحالات',g.fid);save();return g}
 function gdImgs(o,s){if(typeof o==='string'){if(o.startsWith('data:image/'))s.add(o)}else if(o&&typeof o==='object')for(const k in o)gdImgs(o[k],s);return s}
 async function gdSha(t,n){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].slice(0,n).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function gdHash(u){if(gdHC.has(u))return gdHC.get(u);const h=await gdSha(u,12);gdHC.set(u,h);return h}
 const gdRep=(k,v)=>typeof v==='string'&&v.startsWith('data:image/')?'gd:'+gdHC.get(v):v;
-function gdBlob(u){const i=u.indexOf(','),mt=u.slice(5,u.indexOf(';'))||'image/jpeg',b=atob(u.slice(i+1)),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return new Blob([a],{type:mt})}
-const gdURL=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(b)});
 async function gdBackup(auto){
  if(gdBusy)return 'busy';gdBusy=true;
  try{
@@ -578,65 +531,68 @@ async function gdBackup(auto){
   const S=[...gdImgs(Object.assign({},c,{gd:null}),new Set())];
   for(const u of S)await gdHash(u);
   const sig=await gdSha(JSON.stringify(Object.assign({},c,{gd:null}),gdRep),16);
-  if(auto&&db.gd&&sig===db.gd.sig){const g=gdSt();g.chk=Date.now();save();gdSet('');return 'same'}
+  if(auto&&db.gd&&sig===db.gd.sig){gdSet('');return 'same'}
   const g=await gdDirs();
   const nw=S.filter(u=>!g.up[gdHC.get(u)]);let i=0;
   for(const u of nw){
    i++;gdSet('رفع الصور إلى كوكل درايف: '+i+' من '+nw.length);
-   const h=gdHC.get(u),b=gdBlob(u),ex=((b.type.split('/')[1]||'jpg').replace('jpeg','jpg')).replace(/[^a-z0-9]/gi,'');
-   g.up[h]=await gdPut(h+'.'+ex,g.iid,b);save();
+   const h=gdHC.get(u),mt=u.slice(5,u.indexOf(';'))||'image/jpeg',ex=((mt.split('/')[1]||'jpg').replace('jpeg','jpg')).replace(/[^a-z0-9]/gi,'');
+   const {p}=await gdCall('create_file',{title:h+'.'+ex,parentId:g.iid,base64Content:u.slice(u.indexOf(',')+1),contentMimeType:mt,disableConversionToGoogleType:true});
+   if(!p||!p.id)throw{code:'tool_error',message:'لم تُرفع إحدى الصور'};
+   g.up[h]=p.id;save();
   }
   gdSet('رفع البيانات…');
   const d=Object.assign({},db);delete d.ph;
-  const z=new JSZip();z.file('clinic-data.json',JSON.stringify(Object.assign({},d,{gd:Object.assign({},db.gd,{cid:undefined})}),gdRep));
-  const blob=await z.generateAsync({type:'blob',compression:'DEFLATE'});
+  const z=new JSZip();z.file('clinic-data.json',JSON.stringify(d,gdRep));
+  const b64=await z.generateAsync({type:'base64',compression:'DEFLATE'});
   const now=new Date(),st=today()+'_'+String(now.getHours()).padStart(2,'0')+'-'+String(now.getMinutes()).padStart(2,'0')+'-'+String(now.getSeconds()).padStart(2,'0');
-  await gdPut('tabasam-data_'+st+'.zip',g.fid,new Blob([blob],{type:'application/zip'}));
-  g.sig=sig;g.last=g.chk=Date.now();g.log.unshift({d:gdT(g.last),n:db.recs.length,im:S.length,sz:blob.size});g.log=g.log.slice(0,20);save();
+  const CH=700000,n=Math.max(1,Math.ceil(b64.length/CH));
+  for(let k=0;k<n;k++){
+   if(n>1)gdSet('رفع البيانات: جزء '+(k+1)+' من '+n);
+   const {p}=await gdCall('create_file',{title:'tabasam-data_'+st+(n>1?'.p'+(k+1)+'of'+n+'.bin':'.zip'),parentId:g.fid,base64Content:b64.slice(k*CH,(k+1)*CH),contentMimeType:n>1?'application/octet-stream':'application/zip',disableConversionToGoogleType:true});
+   if(!p||!p.id)throw{code:'tool_error',message:'لم يُرفع ملف البيانات'};
+  }
+  g.sig=sig;g.last=Date.now();g.log.unshift({d:gdT(g.last),n:db.recs.length,im:S.length,sz:Math.round(b64.length*.75)});g.log=g.log.slice(0,20);save();
   gdSet('');
   try{await gdPrune(g)}catch(e){}
   return 'ok';
- }finally{gdBusy=false;gdBan()}
+ }finally{gdBusy=false}
 }
 async function gdFiles(g){
- return (await gdList("'"+gdQ(g.fid)+"' in parents and name contains 'tabasam-data_' and trashed = false")).map(f=>({id:f.id,st:String(f.name).replace(/^tabasam-data_/,'').replace(/\.zip$/,'')}))}
-async function gdPrune(g){for(const x of (await gdFiles(g)).slice(GDK))await gdF(DAPI+'/'+x.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}
+ const {p}=await gdCall('search_files',{query:"parentId = '"+gdQ(g.fid)+"' and title contains 'tabasam-data_' and trashed = false",excludeContentSnippets:true,orderBy:'modifiedTime desc',pageSize:200});
+ const G={};((p&&p.files)||[]).forEach(f=>{const t=String(f.title||''),s=t.replace(/^tabasam-data_/,'').split('.')[0],m=t.match(/\.p(\d+)of(\d+)\.bin$/);(G[s]=G[s]||{st:s,f:[],n:m?+m[2]:1}).f.push({id:f.id,k:m?+m[1]:1})});
+ return Object.values(G).filter(x=>x.f.length===x.n).sort((a,b)=>a.st<b.st?1:-1).map(x=>(x.f.sort((a,b)=>a.k-b.k),x));
+}
+async function gdPrune(g){const L=await gdFiles(g);for(const x of L.slice(GDK))for(const f of x.f)await gdCall('trash_file',{fileId:f.id})}
 function gdNow(){
- const p=gdToken(true);gdSet('جارٍ الاتصال بكوكل…');
- p.then(()=>gdBackup(false)).then(s=>{if(s==='busy')return toast('الحفظ جارٍ الآن…');toast('✓ تم الحفظ في كوكل درايف');r()}).catch(e=>{const m=gdErr(e);gdSet(m);toast(m);gdChk()});
+ gdBackup(false).then(s=>{if(s==='busy')return toast('الحفظ جارٍ الآن…');toast('✓ تم الحفظ في كوكل درايف');r()}).catch(e=>{const m=gdErr(e);gdSet(m);toast(m)});
+ gdSet('جارٍ الاتصال بكوكل درايف…');
 }
 async function gdAuto(){
- const g=db.gd;if(!g||!g.linked||g.auto===false||gdBusy||!navigator.onLine)return gdBan();
- if(!gdHasTok())return gdBan();
- if(g.chk&&Date.now()-g.chk<6*3600e3)return gdBan();
+ const g=db.gd;if(!g||!g.fid||g.auto===false||gdBusy||!navigator.onLine)return;
+ if(g.last&&Date.now()-g.last<6*3600e3)return;
  try{await gdBackup(true)}catch(e){gdSet('لم يتم الحفظ التلقائي: '+gdErr(e))}
 }
-function gdBan(){
- let b=document.getElementById('gdb');const g=db.gd||{};
- const show=g.linked&&g.auto!==false&&!gdBusy&&(!g.last||Date.now()-g.last>24*3600e3)&&!gdHasTok();
- if(!show){if(b)b.remove();return}
- if(!b){b=document.createElement('button');b.id='gdb';b.type='button';b.style.cssText='position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:14px;z-index:50;background:#0E6B73;color:#fff;border:0;border-radius:24px;padding:12px 18px;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:44px';b.onclick=()=>gdNow();document.body.appendChild(b)}
- b.textContent='☁️ لم تُحفظ نسخة في كوكل منذ أكثر من يوم، اضغط للحفظ';
-}
-function gdPick(){
+function gdB64(r){let out=null,mt=null;(function w(o){if(out||!o||typeof o!=='object')return;if(typeof o.blob==='string'){out=o.blob;mt=o.mimeType||null;return}if(o.type==='image'&&typeof o.data==='string'){out=o.data;mt=o.mimeType||null;return}if(typeof o.base64Content==='string'){out=o.base64Content;return}for(const k in o)w(o[k])})(r);return{b:out,mt}}
+async function gdPick(){
  if(gdBusy)return toast('انتظر حتى ينتهي الحفظ الجاري');
- const p=gdToken(true);gdSet('جارٍ جلب النسخ من كوكل درايف…');
- p.then(async()=>{
-  const g=gdSt();if(!g.fid||!g.fok){g.fid=await gdFolder(GDF);g.fok=1;save()}
+ gdSet('جارٍ جلب النسخ من كوكل درايف…');
+ try{
+  const g=gdSt();if(!g.fid){g.fid=await gdFolder(GDF);save()}
   gdSets=await gdFiles(g);gdSet('');
   if(!gdSets.length)return sheet('<h3>لا توجد نسخ في كوكل درايف</h3><p class="mut">احفظ نسخة أولاً من زر «حفظ الآن».</p><button class="btn s" onclick="closeSheet()">إغلاق</button>');
   sheet('<h3>اختر النسخة التي تريد استرجاعها</h3><p class="mut">ستحلّ محل كل البيانات الموجودة على هذا الجهاز.</p>'+gdSets.slice(0,15).map((x,i)=>'<button class="btn s" style="display:block;width:100%;margin:6px 0" onclick="gdRestore('+i+')">'+esc(x.st.replace(/_(\d\d)-(\d\d)-(\d\d)$/,'  الساعة $1:$2'))+'</button>').join('')+'<button class="btn s" onclick="closeSheet()">إلغاء</button>');
- }).catch(e=>{const m=gdErr(e);gdSet(m);toast(m)});
+ }catch(e){const m=gdErr(e);gdSet(m);toast(m)}
 }
 async function gdRestore(i){
  const x=gdSets[i];if(!x)return;closeSheet();
  if(gdBusy)return;gdBusy=true;
  try{
-  gdSet('تنزيل البيانات…');
-  const ab=await (await gdF(DAPI+'/'+x.id+'?alt=media')).arrayBuffer();
-  const z=await JSZip.loadAsync(ab),q=z.file('clinic-data.json');if(!q)throw{code:'http',message:'ملف النسخة غير صالح'};
-  const txt=await q.async('string');let o;try{o=JSON.parse(txt)}catch(e){throw{code:'http',message:'ملف النسخة غير صالح'}}
-  if(!o||!Array.isArray(o.recs)||!Array.isArray(o.docs))throw{code:'http',message:'هذا ليس ملف نسخة للعيادة'};
+  let b64='';
+  for(const f of x.f){gdSet('تنزيل البيانات'+(x.n>1?' جزء '+f.k+' من '+x.n:'')+'…');const {r}=await gdCall('download_file_content',{fileId:f.id});const q=gdB64(r);if(!q.b)throw{code:'tool_error',message:'لم يُقرأ ملف البيانات'};b64+=q.b}
+  const z=await JSZip.loadAsync(b64,{base64:true}),q=z.file('clinic-data.json');if(!q)throw{code:'tool_error',message:'ملف النسخة غير صالح'};
+  const txt=await q.async('string');let o;try{o=JSON.parse(txt)}catch(e){throw{code:'tool_error',message:'ملف النسخة غير صالح'}}
+  if(!o||!Array.isArray(o.recs)||!Array.isArray(o.docs))throw{code:'tool_error',message:'هذا ليس ملف نسخة للعيادة'};
   gdBusy=false;gdSet('');
   ask('استرجاع نسخة '+esc(x.st.split('_')[0])+' ('+o.recs.length+' حالة) واستبدال كل البيانات الحالية؟',()=>gdApply(txt,o));
  }catch(e){gdBusy=false;const m=gdErr(e);gdSet(m);toast(m)}
@@ -648,43 +604,39 @@ async function gdApply(txt,o){
   for(const h of H){
    i++;gdSet('تنزيل الصور: '+i+' من '+H.length);
    if(!up[h]){miss++;continue}
-   try{const b=await (await gdF(DAPI+'/'+up[h]+'?alt=media')).blob();let u=await gdURL(b);if(!u.startsWith('data:image/'))u='data:image/jpeg;base64,'+u.slice(u.indexOf(',')+1);M[h]=u;gdHC.set(u,h)}
-   catch(e){if(e&&(e.code==='no_token'||e.code==='net'))throw e;miss++}
+   try{const {r}=await gdCall('download_file_content',{fileId:up[h]});const q=gdB64(r);if(q.b){M[h]='data:'+(q.mt&&q.mt.startsWith('image/')?q.mt:'image/jpeg')+';base64,'+q.b;gdHC.set(M[h],h)}else miss++}
+   catch(e){if(['needs_reauth','server_not_connected','not_granted','capability_disabled','not_in_manifest'].includes(e&&e.code))throw e;miss++}
   }
-  const n=JSON.parse(txt,(k,v)=>{if(typeof v==='string'&&/^gd:[0-9a-f]{24}$/.test(v))return M[v.slice(3)]||GDX;if(Array.isArray(v))return v.filter(y=>y!==GDX);return v});
+  const n=JSON.parse(txt,(k,v)=>{if(typeof v==='string'&&v.startsWith('gd:')&&/^gd:[0-9a-f]{24}$/.test(v))return M[v.slice(3)]||GDX;if(Array.isArray(v))return v.filter(y=>y!==GDX);return v});
   (function cl(a){if(a&&typeof a==='object')for(const k in a){if(a[k]===GDX)a[k]='';else cl(a[k])}})(n);
-  const ph=db.ph,cid=db.gd&&db.gd.cid;db=Object.assign({recs:[],exp:[],docs:['د.أنس محمد'],pct:50,inv:50,rt:{}},n);if(ph)db.ph=ph;else delete db.ph;
-  const g=gdSt();if(cid)g.cid=cid;g.linked=true;
+  const ph=db.ph;db=Object.assign({recs:[],exp:[],docs:['د.أنس محمد'],pct:50,inv:50,rt:{}},n);if(ph)db.ph=ph;else delete db.ph;
   save();gdBusy=false;gdSet('');tab='arch';r();
   toast(miss?'تمت الاستعادة، وتعذّر تنزيل '+miss+' صورة':'✓ تمت الاستعادة من كوكل درايف');
  }catch(e){gdBusy=false;const m=gdErr(e);gdSet(m);toast(m)}
 }
-function gdCidSet(v){v=String(v||'').trim();const g=gdSt();if(v&&!/\.apps\.googleusercontent\.com$/.test(v))return toast('المفتاح يجب أن ينتهي بـ .apps.googleusercontent.com');g.cid=v;save();toast(v?'تم حفظ مفتاح الربط':'تم حذف المفتاح');r()}
-function gdOut(){ask('فصل حساب كوكل عن هذا الجهاز؟ (النسخ المحفوظة في درايف تبقى)',()=>{try{gTok&&google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}gTok=null;gExp=0;try{localStorage.removeItem('gtk')}catch(e){}const g=gdSt();g.linked=false;save();r();toast('تم فصل الحساب')})}
-function gdChk(){
- const el=document.getElementById('gdc');if(!el)return;const g=db.gd||{};let t,c;
- if(!gdCid()){t='✗ لم يُدخل مفتاح ربط كوكل بعد (في الأسفل)';c='#b42318'}
- else if(gdHasTok()){t='✓ مربوط بحساب كوكل، والحفظ يعمل';c='#067647'}
- else if(g.linked){t='✓ مربوط بحساب كوكل، وسيُطلب تأكيد الدخول عند الحفظ';c='#067647'}
- else{t='○ غير مربوط بعد: اضغط «ربط حساب كوكل والحفظ الآن»';c='#B54708'}
- el.textContent=t;el.style.color=c;
-}
 function vGd(){
- const g=db.gd||{},l=g.log||[],cid=gdCid();
- return `<div class="cd"><b>☁️ الحفظ السحابي في Google Drive</b><p class="mut">يحفظ كل بيانات العيادة وصور الأشعة في مجلد «${esc(GDF)}» على حساب كوكل. الصور تُرفع مرة واحدة، وفي كل حفظ بعدها تُرفع الجديدة فقط.</p>
-<p id="gdc" style="font-weight:700;margin:8px 0"></p>
-<div class="row2"><button class="btn" onclick="gdNow()">☁️ ${g.linked?'حفظ الآن في كوكل درايف':'ربط حساب كوكل والحفظ الآن'}</button><button class="btn s" onclick="gdPick()">⤓ استرجاع من كوكل درايف</button></div>
+ const g=db.gd||{},l=g.log||[];
+ return `<div class="cd"><b>☁️ الحفظ السحابي في Google Drive</b><p class="mut">يحفظ كل بيانات العيادة وصور الأشعة في مجلد «${esc(GDF)}» على حساب كوكل المربوط. الصور تُرفع مرة واحدة فقط، وفي كل حفظ بعدها تُرفع الصور الجديدة فقط.</p>
+<div class="row2"><button class="btn" onclick="gdNow()">☁️ حفظ الآن في كوكل درايف</button><button class="btn s" onclick="gdPick()">⤓ استرجاع من كوكل درايف</button></div>
+<p id="gdc" style="font-weight:700;margin:8px 0">⏳ جارٍ فحص الربط مع كوكل…</p>
 <p class="mut" id="gdm" style="font-weight:600">${esc(gdMsg||gdLast())}</p>
-<label class="ck"><input type="checkbox"${g.auto!==false?' checked':''} onchange="gdSt().auto=this.checked;save();gdBan()">حفظ تلقائي عند توفر الإنترنت (كل 6 ساعات إذا تغيّرت البيانات)</label>
-${l.length?`<h4>سجل الحفظ السحابي</h4><div class="tw"><table><thead><tr><th>التاريخ</th><th>الحالات</th><th>الصور</th><th>الحجم</th></tr></thead><tbody>${l.slice(0,8).map(q=>`<tr><td>${esc(q.d)}</td><td>${+q.n||0}</td><td>${+q.im||0}</td><td>${((+q.sz||0)/1048576).toFixed(2)} MB</td></tr>`).join('')}</tbody></table></div>`:''}
-<details${cid?'':' open'} style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">إعدادات الربط</summary>
-<label>مفتاح ربط كوكل (Client ID)<input dir="ltr" value="${esc(cid)}" placeholder="xxxx.apps.googleusercontent.com" onchange="gdCidSet(this.value)"></label>
-<div class="row2"><button class="sm" onclick="gdRedirect()">طريقة دخول بديلة</button>${g.linked?'<button class="sm g" onclick="gdOut()">فصل حساب كوكل</button>':''}</div>
-<p class="mut">استخدم «طريقة دخول بديلة» إذا لم تظهر نافذة كوكل عند الضغط على زر الحفظ.</p></details>
-<p class="mut">تبقى المعلومات محفوظة على الجهاز، ويعمل التطبيق بدون إنترنت كالمعتاد. تُحفظ آخر ${GDK} نسخة، وتُنقل الأقدم إلى سلة المحذوفات في كوكل درايف.</p></div>`}
+<label class="ck"><input type="checkbox"${g.auto!==false?' checked':''} onchange="gdSt().auto=this.checked;save()">حفظ تلقائي عند توفر الإنترنت (كل 6 ساعات إذا تغيّرت البيانات)</label>
+${g.fid?`<div class="row2"><a class="btn s" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${encodeURIComponent(g.fid)}">فتح المجلد في Google Drive</a></div>`:''}
+${l.length?`<h4>سجل الحفظ السحابي</h4><div class="tw"><table><thead><tr><th>التاريخ</th><th>الحالات</th><th>الصور</th><th>الحجم</th></tr></thead><tbody>${l.slice(0,8).map(q=>`<tr><td>${esc(q.d)}</td><td>${+q.n||0}</td><td>${+q.im||0}</td><td>${((+q.sz||0)/1048576).toFixed(1)} MB</td></tr>`).join('')}</tbody></table></div>`:''}
+<p class="mut">يعمل عند فتح التطبيق داخل Claude مع اتصال إنترنت. تبقى المعلومات محفوظة على الجهاز أيضاً، ويعمل التطبيق بدون إنترنت كالمعتاد. تُحفظ آخر ${GDK} نسخة، وتُنقل الأقدم إلى سلة المحذوفات في كوكل درايف.</p></div>`}
+async function gdChk(){
+ const e=()=>document.getElementById('gdc');let t,c;
+ const m=await gdMcp();
+ if(!m){t='✗ غير مربوط هنا: افتح التطبيق من داخل تطبيق Claude ليعمل الحفظ في كوكل';c='#b42318'}
+ else{try{const L=await m.listTools(GS),s=(L.servers||[]).find(x=>x.server===GS);
+  if(!s||!(s.tools||[]).length){t='✗ كوكل درايف غير مربوط بحسابك في Claude على هذا الجهاز. اربطه من الإعدادات ثم الموصلات (Connectors)';c='#b42318'}
+  else if(s.authStatus==='needs_reauth'){t='✗ انتهى ربط كوكل درايف، أعد ربطه من إعدادات Claude ثم الموصلات';c='#b42318'}
+  else{t=(db.gd&&db.gd.last)?'✓ مربوط بكوكل درايف، والنسخ تُحفظ فيه':'✓ جاهز للربط بكوكل درايف. اضغط «حفظ الآن» ثم «سماح» لأول نسخة';c='#067647'}
+ }catch(x){t='✗ '+gdErr(x);c='#b42318'}}
+ const el=e();if(el){el.textContent=t;el.style.color=c}
+}
 new MutationObserver(()=>{const el=document.getElementById('gdc');if(el&&!el.dataset.k){el.dataset.k=1;gdChk()}}).observe(document.body,{childList:true,subtree:true});
 setInterval(gdAuto,30*60e3);addEventListener('online',()=>setTimeout(gdAuto,5000));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(gdAuto,3000)});
 /* تعديل وتطوير النظام */
 const CFN=[['cn','اسم العيادة المختصر (يظهر في الرسائل)'],['full','اسم العيادة الكامل (الوصفة المطبوعة والرسائل)'],['dl','أسماء الأطباء في الوصفة المطبوعة'],['ph','رقم الحجز'],['tg','رقم تيليجرام لإرسال الأرشيف']];
 function cfgSet(k,v){db.cfg=db.cfg||{};db.cfg[k]=v;save();toast('تم الحفظ')}
@@ -733,7 +685,7 @@ function delDev(id){db.dev=(db.dev||[]).filter(x=>x.id!==id);save();r()}
 function vSys(){
  const c=cfg(),O=db.docs.slice(1);
  return `<h2>تعديل وتطوير النظام</h2>
-<p class="mut">إصدار التطبيق: ${APPV}</p><div class="cd"><b>سلامة المعلومات</b><p class="mut">بيانات المرضى والحسابات محفوظة بشكل منفصل عن البرنامج نفسه، فأي تحديث أو تعديل على البرنامج لا يمسّها. ومع ذلك احفظ نسخة احتياطية قبل أي تطوير كبير (في الأسفل).</p></div>
+<div class="cd"><b>سلامة المعلومات</b><p class="mut">بيانات المرضى والحسابات محفوظة بشكل منفصل عن البرنامج نفسه، فأي تحديث أو تعديل على البرنامج لا يمسّها. ومع ذلك احفظ نسخة احتياطية قبل أي تطوير كبير (في الأسفل).</p></div>
 <div class="cd"><b>معلومات العيادة</b>${CFN.map(([k,l])=>`<label>${l}<input value="${esc(c[k])}" onchange="cfgSet('${k}',this.value)"></label>`).join('')}<p class="mut">تظهر في رسائل واتساب والوصفة المطبوعة على الطابعة الصغيرة. أما ورقة الوصفة الرسمية A4 فهي صورة ثابتة ولا تتغير من هنا.</p></div>
 <div class="cd"><b>الأطباء والنسب</b><label>المدير (${esc(own())})<input value="${esc(own())}" onchange="renDoc(0,this.value)"></label><label>نسبة المستثمر %<input type="number" value="${db.inv}" onchange="db.inv=+this.value;save();r()"></label>${O.map((n,i)=>`<div class="two"><label>طبيب<input value="${esc(n)}" onchange="renDoc(${i+1},this.value)"></label><label>نسبته %<input type="number" value="${rate(n)}" onchange="setRt(${i+1},this.value)"></label></div><button class="sm g" onclick="delDoc(${i+1})">حذف ${esc(n)}</button>`).join('')}<div class="two"><label>إضافة طبيب<input id="nd2"></label><button class="btn" onclick="addDoc2()">إضافة</button></div><p class="mut">تغيير الاسم يُحدَّث تلقائياً في كل الحالات السابقة.</p></div>
 <div class="cd"><b>قاعدة الأدوية</b><p class="mut">أضف دواءً جديداً ليظهر في الوصفة. حدّد الحالات التي يُمنع معها.</p><label>اسم الدواء<input id="dn" dir="ltr"></label><label>الجرعة<textarea id="dd" rows="2"></textarea></label><label>المجموعة<select id="dg">${GP.map((g,i)=>`<option value="${i}">${g}</option>`).join('')}</select></label><div class="hs"><b>يُمنع مع:</b><br>${CD.map(([k,l])=>`<label class="ck"><input type="checkbox" id="db_${k}">${l}</label>`).join('')}</div><button class="btn" onclick="addDrug()">إضافة الدواء</button>${(db.drx||[]).map((d,k)=>`<div class="cd"><div class="row"><div><b dir="ltr">${esc(d[1])}</b><p class="mut">${esc(d[2])}</p></div><button class="sm g" onclick="delDrug(${k})">حذف</button></div></div>`).join('')}</div>
@@ -821,7 +773,7 @@ function vRx(){
  const dl=gi=>ALLD().map((d,i)=>[d,i]).filter(([d])=>d[0]===gi).map(([d,i])=>{const b=cl(d[3]),w=cl(d[4]);return `<div class="cd dr${b.length?' off':''}"><div class="row"><div><b dir="ltr">${esc(d[1])}</b><p class="mut">${esc(d[2])}</p>${b.length?`<p class="dg">محظور: يتعارض مع (${lab(b)})</p>`:w.length?`<p class="wn">تنبيه: توخَّ الحذر مع (${lab(w)})</p>`:''}</div><button class="sm"${b.length?' disabled':''} onclick="addRx(${i})">+ إضافة</button></div></div>`}).join('');
  return `<h2>الوصفة الطبية</h2><div class="rxg"><div><div class="cd"><div class="th"><label>اسم المريض<input value="${esc(R.name)}" oninput="R.name=this.value;pp()"></label><label>العمر<input type="number" value="${esc(R.age)}" oninput="R.age=this.value;pp()"></label><label>رقم الهاتف<input type="tel" dir="ltr" value="${esc(R.phone)}" oninput="R.phone=this.value"></label><label>التاريخ<input type="date" value="${R.date}" oninput="R.date=this.value;pp()"></label></div><div class="hs"><b>حالة المريض (حدّدها قبل اختيار الدواء)</b>${R.hx?`<p class="dg">ملاحظة من ملف المريض: ${esc(R.hx)}</p>`:''}<br>${CD.map(([k,l])=>`<label class="ck"><input type="checkbox"${R.c[k]?' checked':''} onchange="R.c.${k}=this.checked;r()">${l}</label>`).join('')}</div></div>${GP.map((g,gi)=>`<h4>${g}</h4>`+dl(gi)).join('')}</div><div id="rxl">${rxl()}</div></div>`}
 function rxl(){
- return '<h4>الوصفة</h4>'+(R.items.map((it,k)=>`<div class="cd${bad(it)?' off2':''}"><label>الدواء<input dir="ltr" value="${esc(it.n)}" oninput="R.items[${k}].n=this.value;pp()"></label><label>الجرعة<textarea rows="2" oninput="R.items[${k}].d=this.value;pp()">${esc(it.d)}</textarea></label>${bad(it)?'<p class="dg">يتعارض مع حالة المريض، احذفه قبل التصدير</p>':''}<button class="sm g" onclick="rmRx(${k})">حذف</button></div>`).join('')||'<p class="em">لم تُضف أدوية بعد.</p>')+`<label>ملاحظات وتعليمات إضافية<textarea rows="2" oninput="R.note=this.value;pp()">${esc(R.note)}</textarea></label><h4>المعاينة</h4><div class="pw" id="pw"><div id="pz"></div></div><div class="cd acts"><b>إرسال الوصفة أو طباعتها</b><div class="ag"><button class="ab2 wa" onclick="rxWa()"><span>💬</span>إرسال عبر واتساب<small>رسالة نصية بالأدوية والجرعات</small></button><button class="ab2" onclick="pdf()"><span>🖨</span>طباعة عادية<small>ملف PDF بورقة العيادة A4</small></button><button class="ab2" onclick="prn()"><span>🧾</span>طباعة صغيرة WalkPrint<small>صورة بعرض الشريط</small></button></div><div class="row2"><label class="inl">مقاس الطابعة الصغيرة<select id="psz"><option value="80">80 مم</option><option value="58">58 مم</option><option value="148">A5</option></select></label><button class="btn s" onclick="slipPdf()">PDF للطابعة الصغيرة</button><button class="btn s" onclick="clrRx()">وصفة جديدة</button></div></div>`}
+ return '<h4>الوصفة</h4>'+(R.items.map((it,k)=>`<div class="cd${bad(it)?' off2':''}"><label>الدواء<input dir="ltr" value="${esc(it.n)}" oninput="R.items[${k}].n=this.value;pp()"></label><label>الجرعة<textarea rows="2" oninput="R.items[${k}].d=this.value;pp()">${esc(it.d)}</textarea></label>${bad(it)?'<p class="dg">يتعارض مع حالة المريض، احذفه قبل التصدير</p>':''}<button class="sm g" onclick="rmRx(${k})">حذف</button></div>`).join('')||'<p class="em">لم تُضف أدوية بعد.</p>')+`<label>ملاحظات وتعليمات إضافية<textarea rows="2" oninput="R.note=this.value;pp()">${esc(R.note)}</textarea></label><h4>المعاينة</h4><div class="pw" id="pw"><div id="pz"></div></div><div class="cd acts"><b>إرسال الوصفة أو طباعتها</b><div class="ag"><button class="ab2 wa" onclick="rxWa()"><span>💬</span>واتساب نصّي<small>رسالة مكتوبة بالأدوية والجرعات</small></button><button class="ab2 wa" onclick="rxWaImg()"><span>🖼</span>واتساب كصورة<small>الوصفة على ورقة العيادة كصورة</small></button><button class="ab2" onclick="pdf()"><span>🖨</span>طباعة عادية<small>ملف PDF بورقة العيادة A4</small></button><button class="ab2" onclick="prn()"><span>🧾</span>طباعة صغيرة WalkPrint<small>صورة بعرض الشريط</small></button></div><div class="row2"><label class="inl">مقاس الطابعة الصغيرة<select id="psz"><option value="80">80 مم</option><option value="58">58 مم</option><option value="148">A5</option></select></label><button class="btn s" onclick="slipPdf()">PDF للطابعة الصغيرة</button><button class="btn s" onclick="clrRx()">وصفة جديدة</button></div></div>`}
 function paper(){
  const [y,m,d]=(R.date||'').split('-');
  const it=R.items.map((x,k)=>`<div class="pi"><b><span dir="ltr" style="display:inline-block">${k+1}.</span> ${esc(x.n)}</b><div>${esc(x.d)}</div></div>`).join('');
@@ -877,6 +829,35 @@ function rxWa(){
  const m='*'+cfg().full+'*\n'+cfg().dl+'\n\nالمريض: '+R.name+(R.age?' ('+R.age+' سنة)':'')+'\nالتاريخ: '+dt+'\n\n*الوصفة الطبية:*\n'+it+(R.note?'\n\nملاحظات: '+R.note:'')+'\n\nنتمنى لكم الشفاء العاجل 🌿\nللحجز: '+cfg().ph;
  const a=document.createElement('a');a.href=R.phone.trim()?waLink(R.phone,m):'https://wa.me/?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
 }
+async function rxImg(){
+ const cv=await html2canvas($('#pz'),{scale:1.3,backgroundColor:'#ffffff',windowWidth:1200,onclone:d=>{d.getElementById('pz').style.transform='none';const w=d.getElementById('pw');w.style.height='auto';w.style.overflow='visible'}});
+ return await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
+}
+let RXB=null;
+async function rxWaImg(){
+ if(!slOk())return;
+ if(!window.html2canvas)return toast('المكتبة لم تُحمَّل، حدّث الصفحة');
+ toast('جارٍ تجهيز صورة الوصفة...');
+ let blob;
+ try{blob=await rxImg()}catch(e){return toast('تعذّر إنشاء الصورة')}
+ const nm=R.name.trim().replace(/[^\p{L}\p{N} _-]/gu,'').replace(/\s+/g,'-')||'rx';
+ const fn='rx-'+nm+'-'+(R.date||'')+'.jpg';
+ const f=new File([blob],fn,{type:'image/jpeg'});
+ try{
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ RXB={blob,fn};
+ const u=URL.createObjectURL(blob);
+ const m='مرحباً '+R.name+'، مرفق صورة وصفتكم الطبية من '+cfg().full+'.';
+ const wl=R.phone.trim()?waLink(R.phone,m):'https://wa.me/?text='+encodeURIComponent(m);
+ sheet(`<h3>صورة الوصفة جاهزة</h3><p class="mut">هذا الجهاز لا يسمح بإرسال الصورة مباشرة. احفظها أولاً، ثم افتح محادثة المريض واضغط 📎 لإرفاقها من المعرض.</p><img src="${u}" alt="" style="width:100%;border:1px solid #ddd;border-radius:8px;margin:8px 0"><button class="btn" onclick="rxSave()">١- حفظ الصورة في الجهاز</button><a class="btn s" style="margin-top:8px" target="_blank" rel="noopener" href="${wl}">٢- فتح محادثة المريض في واتساب</a>`);
+}
+async function rxSave(){
+ if(!RXB)return;
+ const D=await DL();
+ try{await D.save({filename:RXB.fn,data:RXB.blob});toast('حُفظت الصورة في التنزيلات/المعرض')}
+ catch(e){if(!e||e.code!=='declined')toast('تعذّر الحفظ، اضغط مطوّلاً على الصورة واختر حفظ')}
+}
 async function prn(){
  if(!slOk())return;
  if(!window.html2canvas)return toast('المكتبة لم تُحمَّل، حدّث الصفحة');
@@ -931,19 +912,9 @@ async function pdf(){
  }catch(e){if(!e||e.code!=='declined')toast('تعذّر إنشاء الملف: '+((e&&(e.code||e.message))||e))}
 }
 if(tab==='rx')pp();
-/* التحديث التلقائي */
-const APPV='2026.12.04-2';let upT=Date.now();
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{})}
-async function upChk(){
- if(!navigator.onLine||location.protocol!=='https:')return;
- try{const t=await (await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/name="app-version" content="([^"]+)"/);
-  if(m&&m[1]!==APPV&&!document.getElementById('upb')){const b=document.createElement('button');b.id='upb';b.type='button';b.textContent='⟳ يوجد تحديث جديد للتطبيق، اضغط للتحديث';b.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;background:#C8431F;color:#fff;border:0;border-radius:24px;padding:12px 18px;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:44px';b.onclick=async()=>{try{useIDB&&await flushSave()}catch(e){}try{const rg=await navigator.serviceWorker.getRegistration();rg&&await rg.update()}catch(e){}location.reload()};document.body.appendChild(b)}
- }catch(e){}
-}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-upT>10*60e3){upT=Date.now();upChk()}});
-setTimeout(upChk,8000);
-
 boot();
 </script>
 </body>
 </html>
+
+</body></html>
