@@ -84,6 +84,7 @@ tbody tr[onclick]{cursor:pointer}
 .bd{left:60px;top:425px;width:780px;height:515px;overflow:hidden;white-space:normal;text-align:right;font-size:26px;line-height:1.5;color:#10204f}
 .bd .pi{margin-bottom:14px}.bd .pi b{display:block}.bd .pi div{font-size:.82em;color:#222;padding-inline-start:36px}
 .bd .nt{margin-top:10px;border-top:1px dashed #999;padding-top:8px;font-size:.85em}
+.pwx{-webkit-text-security:disc;text-security:disc;letter-spacing:2px}
 </style>
 </head>
 <body>
@@ -153,7 +154,7 @@ async function unlock(){
  if(ok){adm=true;bad_n=0;idle();r();return}
  bad_n++;i.value='';m.textContent='الرمز غير صحيح';if(bad_n>=5){bad_u=Date.now()+30000;bad_n=0;m.textContent='رمز خاطئ عدة مرات، انتظر 30 ثانية'}
 }
-function pwBox(){sheet('<h3>تغيير الرمز</h3><label>الرمز الحالي<input id="pw1" type="password" autocomplete="off"></label><label>الرمز الجديد (6 خانات على الأقل)<input id="pw2" type="password" autocomplete="off"></label><label>تأكيد الرمز الجديد<input id="pw3" type="password" autocomplete="off"></label><p class="dg" id="pwe"></p><p class="mut">احفظ الرمز الجديد جيداً، فلا توجد طريقة لاستعادته من التطبيق.</p><div class="row2"><button class="btn" onclick="pwSave()">حفظ الرمز</button><button class="btn s" onclick="closeSheet()">إلغاء</button></div>')}
+function pwBox(){sheet('<h3>تغيير الرمز</h3><label>الرمز الحالي<input id="pw1" type="text" class="pwx" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></label><label>الرمز الجديد (6 خانات على الأقل)<input id="pw2" type="text" class="pwx" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></label><label>تأكيد الرمز الجديد<input id="pw3" type="text" class="pwx" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></label><p class="dg" id="pwe"></p><p class="mut">احفظ الرمز الجديد جيداً، فلا توجد طريقة لاستعادته من التطبيق.</p><div class="row2"><button class="btn" onclick="pwSave()">حفظ الرمز</button><button class="btn s" onclick="closeSheet()">إلغاء</button></div>')}
 async function pwSave(){
  const o=$('#pw1').value,n=$('#pw2').value,c=$('#pw3').value,e=$('#pwe');
  if((await sha(o))!==(db.ph||PH)){e.textContent='الرمز الحالي غير صحيح';return}
@@ -161,7 +162,7 @@ async function pwSave(){
  if(n!==c){e.textContent='تأكيد الرمز غير مطابق';return}
  db.ph=await sha(n);save();closeSheet();toast('تم تغيير الرمز');
 }
-function vLock(){return `<div class="cd" style="max-width:360px;margin:40px auto;text-align:center"><h3>🔒 ${TL[tab]}</h3><p class="mut">هذا القسم للمدير فقط. أدخل الرمز للدخول.</p><label>الرمز<input id="pw0" type="password" autocomplete="off" onkeydown="if(event.key==='Enter')unlock()"></label><p class="dg" id="pe"></p><button class="btn" onclick="unlock()">دخول</button></div>`}
+function vLock(){return `<div class="cd" style="max-width:360px;margin:40px auto;text-align:center"><h3>🔒 ${TL[tab]}</h3><p class="mut">هذا القسم للمدير فقط. أدخل الرمز للدخول.</p><label>الرمز<input id="pw0" type="text" class="pwx" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" onkeydown="if(event.key==='Enter')unlock()"></label><p class="dg" id="pe"></p><button class="btn" onclick="unlock()">دخول</button></div>`}
 function go(t){tab=t;fq='';r();scrollTo(0,0)}
 function r(){
  tlBuild();
