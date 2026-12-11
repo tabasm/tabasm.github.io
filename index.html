@@ -1,8 +1,16 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0E6B73">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="عيادة تَبسم">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="app-version" content="2026.12.11-1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عيادة تَبسم</title>
 <meta name="theme-color" content="#0E6B73">
@@ -86,6 +94,7 @@ tbody tr[onclick]{cursor:pointer}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 const K='clinic_v3';
 async function DL(){
@@ -108,6 +117,7 @@ async function idbGet(){const d=await idb();return new Promise((res,rej)=>{const
 async function idbPut(v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,K);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
 function flushSave(){clearTimeout(svT);svT=null;return idbPut(JSON.stringify(db)).catch(()=>toast('تعذّر الحفظ على ذاكرة الجهاز'))}
 const save=()=>{
+ syDirty&&syDirty();
  if(useIDB){clearTimeout(svT);svT=setTimeout(flushSave,120);return}
  try{localStorage.setItem(K,JSON.stringify(db))}catch(e){toast('المساحة ممتلئة، احذف بعض الصور')}
 };
@@ -122,7 +132,7 @@ async function boot(){
   }
  }catch(e){useIDB=false}
  r();
- setTimeout(gdAuto,15000);
+ setTimeout(gdAuto,15000);setTimeout(()=>syRun(false),2500);
 }
 function toast(t){const e=$('#tt');e.innerHTML='<span>'+esc(t)+'</span>';setTimeout(()=>e.innerHTML='',2200)}
 function sheet(h,nc){$('#sh').innerHTML=(nc?'<div class="bk"></div>':'<div class="bk" onclick="closeSheet()"></div>')+'<div class="pn">'+h+'</div>';$('#sh').className='o'}
@@ -501,28 +511,66 @@ ${vGd()}
 <div class="cd${du?' rmd':''}"><b>${du?'📦 حان موعد أرشفة شهر '+du:'الأرشفة الشهرية'}</b><p class="mut">يُنشئ ملفاً مضغوطاً (zip) بكل معلومات العيادة وصورها، لحمايتها من الضياع إن تعطل الجهاز. التذكير يظهر في آخر 3 أيام من كل شهر حتى تؤكد الإرسال.</p><label>شهر الأرشيف<input id="arm" type="month" value="${du||cm}"></label><div class="row2"><button class="btn" onclick="arMake()">📦 إنشاء الأرشيف وإرساله</button><a class="btn s" target="_blank" rel="noopener" href="${tgLink(ph)}">فتح تيليجرام (${esc(ph)})</a></div><p class="mut">الخطوات: اضغط «إنشاء الأرشيف»، فتظهر قائمة المشاركة، اختر تيليجرام ثم محادثتك. وإن لم تظهر القائمة يُحفظ الملف، فافتح تيليجرام وأرفقه يدوياً. بعد الإرسال اضغط «تأكيد الإرسال» في السجل أدناه ليتوقف التذكير.</p></div>
 <h4>سجل الأرشفة</h4><div class="tw"><table><thead><tr><th>الشهر</th><th>تاريخ الإنشاء</th><th>الحالات</th><th>الحالة</th><th></th></tr></thead><tbody>${log.map((q,i)=>`<tr><td>${q.m}</td><td>${q.d}</td><td>${q.n}</td><td>${q.sent?'✓ أُرسل':'لم يُؤكَّد الإرسال'}</td><td><button class="sm" onclick="arSent(${i})">${q.sent?'إلغاء التأكيد':'تأكيد الإرسال'}</button></td></tr>`).join('')||'<tr><td colspan="5" class="em">لم تُنشأ أرشيفات بعد.</td></tr>'}</tbody></table></div>
 <div class="cd"><b>ملاحظات</b><p class="mut">لا يمكن للتطبيق إرسال الملف إلى تيليجرام تلقائياً، فالإرسال يحتاج ضغطة منك. الملف غير مشفّر، فأرسله إلى محادثتك الخاصة أو «الرسائل المحفوظة» ولا تشاركه مع أحد.</p></div>`}
-/* الحفظ السحابي - Google Drive */
-const GS='Google Drive',GDF='عيادة تبسم - النسخ الاحتياطية',GDK=30,GDX='\u0000gdx';
-let gdBusy=false,gdMsg='',gdHC=new Map(),gdM=null,gdSets=[];
-async function gdMcp(){if(gdM)return gdM;if(!(window.claude&&claude.use))return null;try{gdM=await claude.use('mcp')}catch(e){gdM=null}return gdM}
+/* الحفظ السحابي - Google Drive (ربط مباشر بحساب كوكل) */
+const GCID_DEFAULT='1584914336-fq4i2a9qhvltpsi9dvmetarhq4cmp168.apps.googleusercontent.com';
+const GDF='عيادة تبسم - النسخ الاحتياطية',GDK=30,GDX='\u0000gdx',GSC='https://www.googleapis.com/auth/drive.file',DAPI='https://www.googleapis.com/drive/v3/files',UAPI='https://www.googleapis.com/upload/drive/v3/files';
+let gdBusy=false,gdMsg='',gdHC=new Map(),gdSets=[],gTok=null,gExp=0;
+try{const t=JSON.parse(localStorage.getItem('gtk')||'null');if(t&&t[1]>Date.now()){gTok=t[0];gExp=t[1]}}catch(e){}
+(function(){const h=location.hash;if(h.includes('access_token=')){const p=new URLSearchParams(h.slice(1));gTok=p.get('access_token');gExp=Date.now()+(+p.get('expires_in')||3600)*1000;try{localStorage.setItem('gtk',JSON.stringify([gTok,gExp]));localStorage.setItem('gd_linked','1')}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
 function gdSt(){db.gd=db.gd||{};db.gd.up=db.gd.up||{};db.gd.log=db.gd.log||[];return db.gd}
-function gdErr(e){const c=e&&e.code;return({needs_reauth:'انتهى ربط كوكل درايف، أعد ربطه من إعدادات Claude ثم الموصلات (Connectors)',server_not_connected:'كوكل درايف غير مربوط بحسابك في Claude، اربطه من الإعدادات ثم الموصلات (Connectors)',selection_required:'اختر حساب كوكل درايف من النافذة التي ظهرت ثم أعد المحاولة',approval_required:'يحتاج الحفظ إلى موافقتك، اضغط الزر مرة أخرى ثم «سماح»',not_in_manifest:'لم تُمنح صلاحية كوكل درايف لهذا التطبيق، اضغط الزر ثم «سماح»',blocked_by_policy:'الصلاحية ممنوعة من إعدادات الحساب',server_unavailable:'خدمة كوكل لا تستجيب الآن، حاول بعد قليل',upstream_error:'تعذّر الاتصال بكوكل الآن، حاول بعد قليل',not_granted:'الحفظ السحابي يعمل فقط عند فتح التطبيق داخل Claude',capability_disabled:'الحفظ السحابي يعمل فقط عند فتح التطبيق داخل Claude',capability_removed:'الحفظ السحابي يعمل فقط عند فتح التطبيق داخل Claude',tool_error:'رفضت كوكل العملية: '+String(e&&e.message||'').slice(0,140)}[c])||('تعذّر الاتصال: '+String(c||(e&&e.message)||e).slice(0,140))}
-async function gdCall(tool,input){const m=await gdMcp();if(!m)throw{code:'not_granted'};const r=await m.callTool(GS,tool,input,{cache:false});let p=r.payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}return{p,r}}
-function gdSet(t){gdMsg=t;const e=document.getElementById('gdm');if(e)e.textContent=t||gdLast()}
+const gdCid=()=>((db.gd&&db.gd.cid)||GCID_DEFAULT||'').trim();
+const gdHasTok=()=>!!gTok&&Date.now()<gExp-60e3;
+function gdKeep(t,x){gTok=t;gExp=Date.now()+(+x||3600)*1000;try{localStorage.setItem('gtk',JSON.stringify([gTok,gExp]));localStorage.setItem('gd_linked','1')}catch(e){}const g=gdSt();if(!g.linked){g.linked=true;save()}}
+function gdToken(inter){
+ return new Promise((res,rej)=>{
+  if(gdHasTok())return res(gTok);
+  if(!inter)return rej({code:'no_token'});
+  if(!gdCid())return rej({code:'no_cid'});
+  if(!(window.google&&google.accounts&&google.accounts.oauth2))return rej({code:'no_gis'});
+  try{google.accounts.oauth2.initTokenClient({client_id:gdCid(),scope:GSC,
+   callback:t=>{if(!t||t.error)return rej({code:'auth',message:t&&t.error});gdKeep(t.access_token,t.expires_in);res(gTok)},
+   error_callback:e=>rej({code:'auth',message:e&&e.type})
+  }).requestAccessToken({prompt:(db.gd&&db.gd.linked)?'':'consent'})}catch(e){rej({code:'auth',message:e&&e.message})}
+ })}
+function gdRedirect(){
+ if(!gdCid())return toast(gdErr({code:'no_cid'}));
+ flushSave&&useIDB&&flushSave();
+ const u=location.origin+location.pathname;
+ location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:gdCid(),redirect_uri:u,response_type:'token',scope:GSC,include_granted_scopes:'true',prompt:(db.gd&&db.gd.linked)?'':'consent'});
+}
+function gdErr(e){const c=e&&e.code,m=String(e&&e.message||'');
+ if(e instanceof TypeError||c==='net')return 'لا يوجد اتصال بالإنترنت، حاول عند توفره';
+ return({no_cid:'أدخل «مفتاح ربط كوكل» (Client ID) في الأسفل أولاً',no_gis:'لم تُحمَّل خدمة كوكل، تأكد من الإنترنت ثم أعد فتح التطبيق',
+  auth:m==='popup_closed'?'أُغلقت نافذة كوكل قبل إكمال الدخول':m==='popup_failed_to_open'?'لم تُفتح نافذة كوكل، استخدم «طريقة دخول بديلة»':(m==='access_denied'?'لم تُمنح الموافقة على الوصول إلى كوكل درايف':'لم يكتمل تسجيل الدخول بكوكل: '+m.slice(0,80)),
+  no_token:'انتهت جلسة كوكل، اضغط «حفظ الآن» لتسجيل الدخول من جديد',
+  http:'رفضت كوكل العملية: '+m.slice(0,140)}[c])||('حدث خطأ: '+String(c||m||e).slice(0,140))}
+async function gdF(url,opt){
+ opt=opt||{};const t=await gdToken(false);opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});
+ let r;try{r=await fetch(url,opt)}catch(e){throw{code:'net'}}
+ if(r.status===401){gTok=null;try{localStorage.removeItem('gtk')}catch(e){}throw{code:'no_token'}}
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw{code:'http',message:r.status+' '+m}}
+ return r}
+const gdQ=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+async function gdList(q){let out=[],pt='';do{const r=await gdF(DAPI+'?'+new URLSearchParams({q,fields:'nextPageToken,files(id,name,modifiedTime)',pageSize:'1000',orderBy:'modifiedTime desc',spaces:'drive'})+(pt?'&pageToken='+encodeURIComponent(pt):''));const j=await r.json();out=out.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);return out}
+async function gdFolder(name,parent){
+ const f=(await gdList("name = '"+gdQ(name)+"' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"+(parent?" and '"+gdQ(parent)+"' in parents":'')))[0];
+ if(f)return f.id;
+ const r=await gdF(DAPI+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({name,mimeType:'application/vnd.google-apps.folder'},parent?{parents:[parent]}:{}))});
+ return (await r.json()).id}
+async function gdPut(name,parent,blob){
+ const fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name,parents:[parent]})],{type:'application/json'}));fd.append('file',blob);
+ const j=await (await gdF(UAPI+'?uploadType=multipart&fields=id',{method:'POST',body:fd})).json();
+ if(!j.id)throw{code:'http',message:'لم يُرفع الملف'};return j.id}
+async function gdDirs(){const g=gdSt();if(!g.fid||!g.fok){g.fid=await gdFolder(GDF);g.iid=null}if(!g.iid)g.iid=await gdFolder('صور الأشعة والحالات',g.fid);g.fok=1;save();return g}
+function gdSet(t){gdMsg=t;const e=document.getElementById('gdm');if(e)e.textContent=t||gdLast();gdBan()}
 const gdT=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function gdLast(){const g=db.gd||{};return g.last?'آخر حفظ في كوكل درايف: '+gdT(g.last):'لم يُحفظ في كوكل درايف بعد'}
-const gdQ=s=>String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-async function gdFolder(title,parent){
- const q="title = '"+gdQ(title)+"' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"+(parent?" and parentId = '"+gdQ(parent)+"'":'');
- const {p}=await gdCall('search_files',{query:q,excludeContentSnippets:true,pageSize:5});
- const f=p&&p.files&&p.files[0];if(f&&f.id)return f.id;
- const c=(await gdCall('create_file',Object.assign({title,contentMimeType:'application/vnd.google-apps.folder'},parent?{parentId:parent}:{}))).p;
- if(!c||!c.id)throw{code:'tool_error',message:'لم يُنشأ المجلد'};return c.id}
-async function gdDirs(){const g=gdSt();if(!g.fid){g.fid=await gdFolder(GDF);g.iid=null}if(!g.iid)g.iid=await gdFolder('صور الأشعة والحالات',g.fid);save();return g}
 function gdImgs(o,s){if(typeof o==='string'){if(o.startsWith('data:image/'))s.add(o)}else if(o&&typeof o==='object')for(const k in o)gdImgs(o[k],s);return s}
 async function gdSha(t,n){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].slice(0,n).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function gdHash(u){if(gdHC.has(u))return gdHC.get(u);const h=await gdSha(u,12);gdHC.set(u,h);return h}
 const gdRep=(k,v)=>typeof v==='string'&&v.startsWith('data:image/')?'gd:'+gdHC.get(v):v;
+function gdBlob(u){const i=u.indexOf(','),mt=u.slice(5,u.indexOf(';'))||'image/jpeg',b=atob(u.slice(i+1)),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return new Blob([a],{type:mt})}
+const gdURL=b=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(b)});
 async function gdBackup(auto){
  if(gdBusy)return 'busy';gdBusy=true;
  try{
@@ -531,68 +579,65 @@ async function gdBackup(auto){
   const S=[...gdImgs(Object.assign({},c,{gd:null}),new Set())];
   for(const u of S)await gdHash(u);
   const sig=await gdSha(JSON.stringify(Object.assign({},c,{gd:null}),gdRep),16);
-  if(auto&&db.gd&&sig===db.gd.sig){gdSet('');return 'same'}
+  if(auto&&db.gd&&sig===db.gd.sig){const g=gdSt();g.chk=Date.now();save();gdSet('');return 'same'}
   const g=await gdDirs();
   const nw=S.filter(u=>!g.up[gdHC.get(u)]);let i=0;
   for(const u of nw){
    i++;gdSet('رفع الصور إلى كوكل درايف: '+i+' من '+nw.length);
-   const h=gdHC.get(u),mt=u.slice(5,u.indexOf(';'))||'image/jpeg',ex=((mt.split('/')[1]||'jpg').replace('jpeg','jpg')).replace(/[^a-z0-9]/gi,'');
-   const {p}=await gdCall('create_file',{title:h+'.'+ex,parentId:g.iid,base64Content:u.slice(u.indexOf(',')+1),contentMimeType:mt,disableConversionToGoogleType:true});
-   if(!p||!p.id)throw{code:'tool_error',message:'لم تُرفع إحدى الصور'};
-   g.up[h]=p.id;save();
+   const h=gdHC.get(u),b=gdBlob(u),ex=((b.type.split('/')[1]||'jpg').replace('jpeg','jpg')).replace(/[^a-z0-9]/gi,'');
+   g.up[h]=await gdPut(h+'.'+ex,g.iid,b);save();
   }
   gdSet('رفع البيانات…');
   const d=Object.assign({},db);delete d.ph;
-  const z=new JSZip();z.file('clinic-data.json',JSON.stringify(d,gdRep));
-  const b64=await z.generateAsync({type:'base64',compression:'DEFLATE'});
+  const z=new JSZip();z.file('clinic-data.json',JSON.stringify(Object.assign({},d,{gd:Object.assign({},db.gd,{cid:undefined})}),gdRep));
+  const blob=await z.generateAsync({type:'blob',compression:'DEFLATE'});
   const now=new Date(),st=today()+'_'+String(now.getHours()).padStart(2,'0')+'-'+String(now.getMinutes()).padStart(2,'0')+'-'+String(now.getSeconds()).padStart(2,'0');
-  const CH=700000,n=Math.max(1,Math.ceil(b64.length/CH));
-  for(let k=0;k<n;k++){
-   if(n>1)gdSet('رفع البيانات: جزء '+(k+1)+' من '+n);
-   const {p}=await gdCall('create_file',{title:'tabasam-data_'+st+(n>1?'.p'+(k+1)+'of'+n+'.bin':'.zip'),parentId:g.fid,base64Content:b64.slice(k*CH,(k+1)*CH),contentMimeType:n>1?'application/octet-stream':'application/zip',disableConversionToGoogleType:true});
-   if(!p||!p.id)throw{code:'tool_error',message:'لم يُرفع ملف البيانات'};
-  }
-  g.sig=sig;g.last=Date.now();g.log.unshift({d:gdT(g.last),n:db.recs.length,im:S.length,sz:Math.round(b64.length*.75)});g.log=g.log.slice(0,20);save();
+  await gdPut('tabasam-data_'+st+'.zip',g.fid,new Blob([blob],{type:'application/zip'}));
+  g.sig=sig;g.last=g.chk=Date.now();g.log.unshift({d:gdT(g.last),n:db.recs.length,im:S.length,sz:blob.size});g.log=g.log.slice(0,20);save();
   gdSet('');
   try{await gdPrune(g)}catch(e){}
   return 'ok';
- }finally{gdBusy=false}
+ }finally{gdBusy=false;gdBan()}
 }
 async function gdFiles(g){
- const {p}=await gdCall('search_files',{query:"parentId = '"+gdQ(g.fid)+"' and title contains 'tabasam-data_' and trashed = false",excludeContentSnippets:true,orderBy:'modifiedTime desc',pageSize:200});
- const G={};((p&&p.files)||[]).forEach(f=>{const t=String(f.title||''),s=t.replace(/^tabasam-data_/,'').split('.')[0],m=t.match(/\.p(\d+)of(\d+)\.bin$/);(G[s]=G[s]||{st:s,f:[],n:m?+m[2]:1}).f.push({id:f.id,k:m?+m[1]:1})});
- return Object.values(G).filter(x=>x.f.length===x.n).sort((a,b)=>a.st<b.st?1:-1).map(x=>(x.f.sort((a,b)=>a.k-b.k),x));
-}
-async function gdPrune(g){const L=await gdFiles(g);for(const x of L.slice(GDK))for(const f of x.f)await gdCall('trash_file',{fileId:f.id})}
+ return (await gdList("'"+gdQ(g.fid)+"' in parents and name contains 'tabasam-data_' and trashed = false")).map(f=>({id:f.id,st:String(f.name).replace(/^tabasam-data_/,'').replace(/\.zip$/,'')}))}
+async function gdPrune(g){for(const x of (await gdFiles(g)).slice(GDK))await gdF(DAPI+'/'+x.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}
 function gdNow(){
- gdBackup(false).then(s=>{if(s==='busy')return toast('الحفظ جارٍ الآن…');toast('✓ تم الحفظ في كوكل درايف');r()}).catch(e=>{const m=gdErr(e);gdSet(m);toast(m)});
- gdSet('جارٍ الاتصال بكوكل درايف…');
+ const p=gdToken(true);gdSet('جارٍ الاتصال بكوكل…');
+ p.then(()=>gdBackup(false)).then(s=>{if(s==='busy')return toast('الحفظ جارٍ الآن…');toast('✓ تم الحفظ في كوكل درايف');r();syRun(true)}).catch(e=>{const m=gdErr(e);gdSet(m);toast(m);gdChk()});
 }
 async function gdAuto(){
- const g=db.gd;if(!g||!g.fid||g.auto===false||gdBusy||!navigator.onLine)return;
- if(g.last&&Date.now()-g.last<6*3600e3)return;
+ const g=db.gd;if(!g||!g.linked||g.auto===false||gdBusy||!navigator.onLine)return gdBan();
+ if(!gdHasTok())return gdBan();
+ if(g.chk&&Date.now()-g.chk<6*3600e3)return gdBan();
  try{await gdBackup(true)}catch(e){gdSet('لم يتم الحفظ التلقائي: '+gdErr(e))}
 }
-function gdB64(r){let out=null,mt=null;(function w(o){if(out||!o||typeof o!=='object')return;if(typeof o.blob==='string'){out=o.blob;mt=o.mimeType||null;return}if(o.type==='image'&&typeof o.data==='string'){out=o.data;mt=o.mimeType||null;return}if(typeof o.base64Content==='string'){out=o.base64Content;return}for(const k in o)w(o[k])})(r);return{b:out,mt}}
-async function gdPick(){
+function gdBan(){
+ let b=document.getElementById('gdb');const g=db.gd||{};
+ const show=g.linked&&g.auto!==false&&!gdBusy&&(!g.last||Date.now()-g.last>24*3600e3)&&!gdHasTok();
+ if(!show){if(b)b.remove();return}
+ if(!b){b=document.createElement('button');b.id='gdb';b.type='button';b.style.cssText='position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:14px;z-index:50;background:#0E6B73;color:#fff;border:0;border-radius:24px;padding:12px 18px;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:44px';b.onclick=()=>gdNow();document.body.appendChild(b)}
+ b.textContent='☁️ لم تُحفظ نسخة في كوكل منذ أكثر من يوم، اضغط للحفظ';
+}
+function gdPick(){
  if(gdBusy)return toast('انتظر حتى ينتهي الحفظ الجاري');
- gdSet('جارٍ جلب النسخ من كوكل درايف…');
- try{
-  const g=gdSt();if(!g.fid){g.fid=await gdFolder(GDF);save()}
+ const p=gdToken(true);gdSet('جارٍ جلب النسخ من كوكل درايف…');
+ p.then(async()=>{
+  const g=gdSt();if(!g.fid||!g.fok){g.fid=await gdFolder(GDF);g.fok=1;save()}
   gdSets=await gdFiles(g);gdSet('');
   if(!gdSets.length)return sheet('<h3>لا توجد نسخ في كوكل درايف</h3><p class="mut">احفظ نسخة أولاً من زر «حفظ الآن».</p><button class="btn s" onclick="closeSheet()">إغلاق</button>');
   sheet('<h3>اختر النسخة التي تريد استرجاعها</h3><p class="mut">ستحلّ محل كل البيانات الموجودة على هذا الجهاز.</p>'+gdSets.slice(0,15).map((x,i)=>'<button class="btn s" style="display:block;width:100%;margin:6px 0" onclick="gdRestore('+i+')">'+esc(x.st.replace(/_(\d\d)-(\d\d)-(\d\d)$/,'  الساعة $1:$2'))+'</button>').join('')+'<button class="btn s" onclick="closeSheet()">إلغاء</button>');
- }catch(e){const m=gdErr(e);gdSet(m);toast(m)}
+ }).catch(e=>{const m=gdErr(e);gdSet(m);toast(m)});
 }
 async function gdRestore(i){
  const x=gdSets[i];if(!x)return;closeSheet();
  if(gdBusy)return;gdBusy=true;
  try{
-  let b64='';
-  for(const f of x.f){gdSet('تنزيل البيانات'+(x.n>1?' جزء '+f.k+' من '+x.n:'')+'…');const {r}=await gdCall('download_file_content',{fileId:f.id});const q=gdB64(r);if(!q.b)throw{code:'tool_error',message:'لم يُقرأ ملف البيانات'};b64+=q.b}
-  const z=await JSZip.loadAsync(b64,{base64:true}),q=z.file('clinic-data.json');if(!q)throw{code:'tool_error',message:'ملف النسخة غير صالح'};
-  const txt=await q.async('string');let o;try{o=JSON.parse(txt)}catch(e){throw{code:'tool_error',message:'ملف النسخة غير صالح'}}
-  if(!o||!Array.isArray(o.recs)||!Array.isArray(o.docs))throw{code:'tool_error',message:'هذا ليس ملف نسخة للعيادة'};
+  gdSet('تنزيل البيانات…');
+  const ab=await (await gdF(DAPI+'/'+x.id+'?alt=media')).arrayBuffer();
+  const z=await JSZip.loadAsync(ab),q=z.file('clinic-data.json');if(!q)throw{code:'http',message:'ملف النسخة غير صالح'};
+  const txt=await q.async('string');let o;try{o=JSON.parse(txt)}catch(e){throw{code:'http',message:'ملف النسخة غير صالح'}}
+  if(!o||!Array.isArray(o.recs)||!Array.isArray(o.docs))throw{code:'http',message:'هذا ليس ملف نسخة للعيادة'};
   gdBusy=false;gdSet('');
   ask('استرجاع نسخة '+esc(x.st.split('_')[0])+' ('+o.recs.length+' حالة) واستبدال كل البيانات الحالية؟',()=>gdApply(txt,o));
  }catch(e){gdBusy=false;const m=gdErr(e);gdSet(m);toast(m)}
@@ -604,39 +649,158 @@ async function gdApply(txt,o){
   for(const h of H){
    i++;gdSet('تنزيل الصور: '+i+' من '+H.length);
    if(!up[h]){miss++;continue}
-   try{const {r}=await gdCall('download_file_content',{fileId:up[h]});const q=gdB64(r);if(q.b){M[h]='data:'+(q.mt&&q.mt.startsWith('image/')?q.mt:'image/jpeg')+';base64,'+q.b;gdHC.set(M[h],h)}else miss++}
-   catch(e){if(['needs_reauth','server_not_connected','not_granted','capability_disabled','not_in_manifest'].includes(e&&e.code))throw e;miss++}
+   try{const b=await (await gdF(DAPI+'/'+up[h]+'?alt=media')).blob();let u=await gdURL(b);if(!u.startsWith('data:image/'))u='data:image/jpeg;base64,'+u.slice(u.indexOf(',')+1);M[h]=u;gdHC.set(u,h)}
+   catch(e){if(e&&(e.code==='no_token'||e.code==='net'))throw e;miss++}
   }
-  const n=JSON.parse(txt,(k,v)=>{if(typeof v==='string'&&v.startsWith('gd:')&&/^gd:[0-9a-f]{24}$/.test(v))return M[v.slice(3)]||GDX;if(Array.isArray(v))return v.filter(y=>y!==GDX);return v});
+  const n=JSON.parse(txt,(k,v)=>{if(typeof v==='string'&&/^gd:[0-9a-f]{24}$/.test(v))return M[v.slice(3)]||GDX;if(Array.isArray(v))return v.filter(y=>y!==GDX);return v});
   (function cl(a){if(a&&typeof a==='object')for(const k in a){if(a[k]===GDX)a[k]='';else cl(a[k])}})(n);
-  const ph=db.ph;db=Object.assign({recs:[],exp:[],docs:['د.أنس محمد'],pct:50,inv:50,rt:{}},n);if(ph)db.ph=ph;else delete db.ph;
+  const ph=db.ph,cid=db.gd&&db.gd.cid;db=Object.assign({recs:[],exp:[],docs:['د.أنس محمد'],pct:50,inv:50,rt:{}},n);if(ph)db.ph=ph;else delete db.ph;
+  const g=gdSt();if(cid)g.cid=cid;g.linked=true;
   save();gdBusy=false;gdSet('');tab='arch';r();
   toast(miss?'تمت الاستعادة، وتعذّر تنزيل '+miss+' صورة':'✓ تمت الاستعادة من كوكل درايف');
  }catch(e){gdBusy=false;const m=gdErr(e);gdSet(m);toast(m)}
 }
-function vGd(){
- const g=db.gd||{},l=g.log||[];
- return `<div class="cd"><b>☁️ الحفظ السحابي في Google Drive</b><p class="mut">يحفظ كل بيانات العيادة وصور الأشعة في مجلد «${esc(GDF)}» على حساب كوكل المربوط. الصور تُرفع مرة واحدة فقط، وفي كل حفظ بعدها تُرفع الصور الجديدة فقط.</p>
-<div class="row2"><button class="btn" onclick="gdNow()">☁️ حفظ الآن في كوكل درايف</button><button class="btn s" onclick="gdPick()">⤓ استرجاع من كوكل درايف</button></div>
-<p id="gdc" style="font-weight:700;margin:8px 0">⏳ جارٍ فحص الربط مع كوكل…</p>
-<p class="mut" id="gdm" style="font-weight:600">${esc(gdMsg||gdLast())}</p>
-<label class="ck"><input type="checkbox"${g.auto!==false?' checked':''} onchange="gdSt().auto=this.checked;save()">حفظ تلقائي عند توفر الإنترنت (كل 6 ساعات إذا تغيّرت البيانات)</label>
-${g.fid?`<div class="row2"><a class="btn s" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${encodeURIComponent(g.fid)}">فتح المجلد في Google Drive</a></div>`:''}
-${l.length?`<h4>سجل الحفظ السحابي</h4><div class="tw"><table><thead><tr><th>التاريخ</th><th>الحالات</th><th>الصور</th><th>الحجم</th></tr></thead><tbody>${l.slice(0,8).map(q=>`<tr><td>${esc(q.d)}</td><td>${+q.n||0}</td><td>${+q.im||0}</td><td>${((+q.sz||0)/1048576).toFixed(1)} MB</td></tr>`).join('')}</tbody></table></div>`:''}
-<p class="mut">يعمل عند فتح التطبيق داخل Claude مع اتصال إنترنت. تبقى المعلومات محفوظة على الجهاز أيضاً، ويعمل التطبيق بدون إنترنت كالمعتاد. تُحفظ آخر ${GDK} نسخة، وتُنقل الأقدم إلى سلة المحذوفات في كوكل درايف.</p></div>`}
-async function gdChk(){
- const e=()=>document.getElementById('gdc');let t,c;
- const m=await gdMcp();
- if(!m){t='✗ غير مربوط هنا: افتح التطبيق من داخل تطبيق Claude ليعمل الحفظ في كوكل';c='#b42318'}
- else{try{const L=await m.listTools(GS),s=(L.servers||[]).find(x=>x.server===GS);
-  if(!s||!(s.tools||[]).length){t='✗ كوكل درايف غير مربوط بحسابك في Claude على هذا الجهاز. اربطه من الإعدادات ثم الموصلات (Connectors)';c='#b42318'}
-  else if(s.authStatus==='needs_reauth'){t='✗ انتهى ربط كوكل درايف، أعد ربطه من إعدادات Claude ثم الموصلات';c='#b42318'}
-  else{t=(db.gd&&db.gd.last)?'✓ مربوط بكوكل درايف، والنسخ تُحفظ فيه':'✓ جاهز للربط بكوكل درايف. اضغط «حفظ الآن» ثم «سماح» لأول نسخة';c='#067647'}
- }catch(x){t='✗ '+gdErr(x);c='#b42318'}}
- const el=e();if(el){el.textContent=t;el.style.color=c}
+function gdCidSet(v){v=String(v||'').trim();const g=gdSt();if(v&&!/\.apps\.googleusercontent\.com$/.test(v))return toast('المفتاح يجب أن ينتهي بـ .apps.googleusercontent.com');g.cid=v;save();toast(v?'تم حفظ مفتاح الربط':'تم حذف المفتاح');r()}
+function gdOut(){ask('فصل حساب كوكل عن هذا الجهاز؟ (النسخ المحفوظة في درايف تبقى)',()=>{try{gTok&&google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}gTok=null;gExp=0;try{localStorage.removeItem('gtk')}catch(e){}const g=gdSt();g.linked=false;save();r();toast('تم فصل الحساب')})}
+function gdChk(){
+ const el=document.getElementById('gdc');if(!el)return;const g=db.gd||{};let t,c;
+ if(!gdCid()){t='✗ لم يُدخل مفتاح ربط كوكل بعد (في الأسفل)';c='#b42318'}
+ else if(gdHasTok()){t='✓ مربوط بحساب كوكل، والحفظ يعمل';c='#067647'}
+ else if(g.linked){t='✓ مربوط بحساب كوكل، وسيُطلب تأكيد الدخول عند الحفظ';c='#067647'}
+ else{t='○ غير مربوط بعد: اضغط «ربط حساب كوكل والحفظ الآن»';c='#B54708'}
+ el.textContent=t;el.style.color=c;
 }
+function vGd(){
+ const g=db.gd||{},l=g.log||[],cid=gdCid();
+ return vSy()+`<div class="cd"><b>☁️ الحفظ السحابي في Google Drive</b><p class="mut">يحفظ كل بيانات العيادة وصور الأشعة في مجلد «${esc(GDF)}» على حساب كوكل. الصور تُرفع مرة واحدة، وفي كل حفظ بعدها تُرفع الجديدة فقط.</p>
+<p id="gdc" style="font-weight:700;margin:8px 0"></p>
+<div class="row2"><button class="btn" onclick="gdNow()">☁️ ${g.linked?'حفظ الآن في كوكل درايف':'ربط حساب كوكل والحفظ الآن'}</button><button class="btn s" onclick="gdPick()">⤓ استرجاع من كوكل درايف</button></div>
+<p class="mut" id="gdm" style="font-weight:600">${esc(gdMsg||gdLast())}</p>
+<label class="ck"><input type="checkbox"${g.auto!==false?' checked':''} onchange="gdSt().auto=this.checked;save();gdBan()">حفظ تلقائي عند توفر الإنترنت (كل 6 ساعات إذا تغيّرت البيانات)</label>
+${l.length?`<h4>سجل الحفظ السحابي</h4><div class="tw"><table><thead><tr><th>التاريخ</th><th>الحالات</th><th>الصور</th><th>الحجم</th></tr></thead><tbody>${l.slice(0,8).map(q=>`<tr><td>${esc(q.d)}</td><td>${+q.n||0}</td><td>${+q.im||0}</td><td>${((+q.sz||0)/1048576).toFixed(2)} MB</td></tr>`).join('')}</tbody></table></div>`:''}
+<details${cid?'':' open'} style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">إعدادات الربط</summary>
+<label>مفتاح ربط كوكل (Client ID)<input dir="ltr" value="${esc(cid)}" placeholder="xxxx.apps.googleusercontent.com" onchange="gdCidSet(this.value)"></label>
+<div class="row2"><button class="sm" onclick="gdRedirect()">طريقة دخول بديلة</button>${g.linked?'<button class="sm g" onclick="gdOut()">فصل حساب كوكل</button>':''}</div>
+<p class="mut">استخدم «طريقة دخول بديلة» إذا لم تظهر نافذة كوكل عند الضغط على زر الحفظ.</p></details>
+<p class="mut">تبقى المعلومات محفوظة على الجهاز، ويعمل التطبيق بدون إنترنت كالمعتاد. تُحفظ آخر ${GDK} نسخة، وتُنقل الأقدم إلى سلة المحذوفات في كوكل درايف.</p></div>`}
 new MutationObserver(()=>{const el=document.getElementById('gdc');if(el&&!el.dataset.k){el.dataset.k=1;gdChk()}}).observe(document.body,{childList:true,subtree:true});
 setInterval(gdAuto,30*60e3);addEventListener('online',()=>setTimeout(gdAuto,5000));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(gdAuto,3000)});
+/* مزامنة الأجهزة: الهاتف والآيباد عبر كوكل درايف (دمج ذكي بدون فقدان بيانات) */
+const SYF='tabasam-sync.json',SYC=['recs','exp','dev'],SYO=['cfg','rt'];
+let syBusy=false,syT=null,syMsg='',syIn=false,syEd=0,syS={};
+try{syS=JSON.parse(localStorage.getItem('tsync')||'{}')||{}}catch(e){syS={}}
+function sySave(){try{localStorage.setItem('tsync',JSON.stringify(syS))}catch(e){}}
+const syOn=()=>!(db.gd&&db.gd.sync===false);
+const syDev=()=>(/iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&'ontouchend' in document))?'الآيباد':/Android|iPhone/.test(navigator.userAgent)?'الهاتف':'هذا الجهاز';
+function syH(v){const s=v===undefined?'u':JSON.stringify(v,(k,x)=>k==='_t'?undefined:x);let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (b>>>0).toString(36)+'.'+(a>>>0).toString(36)}
+function syDirty(){if(syIn)return;syEd++;if(!syS.dirty){syS.dirty=1;sySave()}clearTimeout(syT);syT=setTimeout(()=>syRun(false),12000)}
+function syTxt(){const g=db.gd||{};if(!g.linked&&!gdHasTok())return '○ اربط حساب كوكل أولاً من زر «ربط حساب كوكل والحفظ الآن» في الأسفل';if(syMsg)return syMsg;return syS.t?'✓ آخر مزامنة: '+gdT(syS.t)+(syS.dirty?' (توجد تغييرات بانتظار الإرسال)':''):'لم تتم المزامنة بعد'}
+function sySet(t){syMsg=t;const e=document.getElementById('sym');if(e)e.textContent=syTxt()}
+async function syRef(){const c={};for(const k in db)if(k!=='gd')c[k]=db[k];for(const u of gdImgs(c,new Set()))await gdHash(u);return JSON.parse(JSON.stringify(c,gdRep))}
+function syBase(o){const b={i:{},s:{}};
+ for(const c of SYC){b.i[c]={};(o[c]||[]).forEach(x=>{if(x&&x.id!=null)b.i[c][x.id]=syH(x)})}
+ for(const k in o){if(SYC.includes(k))continue;if(SYO.includes(k)&&o[k]&&typeof o[k]==='object'){for(const j in o[k])b.s[k+'.'+j]=syH(o[k][j])}else b.s[k]=syH(o[k])}
+ return b}
+function syMerge(L,R,B){
+ const out={},first=!B.i;let blocked=false;
+ for(const c of SYC){
+  const bm=B.i?(B.i[c]||{}):null,Lm=new Map(),Rm=new Map();
+  (L[c]||[]).forEach(x=>{if(x&&x.id!=null)Lm.set(x.id,x)});(R[c]||[]).forEach(x=>{if(x&&x.id!=null)Rm.set(x.id,x)});
+  let rd=0,bn=0;if(bm)for(const id in bm){bn++;if(!Rm.has(id)&&Lm.has(id)&&syH(Lm.get(id))===bm[id])rd++}
+  const blk=rd>Math.max(5,bn*.3);if(blk)blocked=true;
+  const ids=[...Lm.keys()];for(const id of Rm.keys())if(!Lm.has(id))ids.push(id);
+  const res=[];
+  for(const id of ids){
+   const l=Lm.get(id),r=Rm.get(id),b=bm?bm[id]:undefined,hl=l?syH(l):undefined,hr=r?syH(r):undefined;
+   const lc=b===undefined?!!l:hl!==b,rc=b===undefined?!!r:hr!==b;let v;
+   if(!rc)v=l;else if(!lc)v=r;else if(hl===hr)v=l;else if(!l||!r)v=l||r;
+   else{const tl=+l._t||0,tr=+r._t||0,big=JSON.stringify(l).length>=JSON.stringify(r).length?l:r;v=first?big:(tl>tr?l:tr>tl?r:big)}
+   if(!v&&blk&&l)v=l;
+   if(v)res.push(v)}
+  out[c]=res}
+ const S=B.s||{},sc=(lv,rv,b)=>{const hl=syH(lv),hr=syH(rv);if(b===undefined)return rv!==undefined?rv:lv;const lc=hl!==b,rc=hr!==b;if(!rc)return lv;if(!lc)return rv;return lv};
+ const keys=new Set([...Object.keys(L),...Object.keys(R)]);for(const k in S)keys.add(SYO.find(o=>k.startsWith(o+'.'))||k);
+ for(const k of keys){if(SYC.includes(k)||k==='gd')continue;
+  if(SYO.includes(k)){const lo=(L[k]&&typeof L[k]==='object')?L[k]:{},ro=(R[k]&&typeof R[k]==='object')?R[k]:{},sk=new Set([...Object.keys(lo),...Object.keys(ro)]);for(const x in S)if(x.startsWith(k+'.'))sk.add(x.slice(k.length+1));
+   const o={};for(const j of sk){const v=sc(lo[j],ro[j],S[k+'.'+j]);if(v!==undefined)o[j]=v}if(Object.keys(o).length||L[k]||R[k])out[k]=o}
+  else{const v=sc(L[k],R[k],S[k]);if(v!==undefined)out[k]=v}}
+ return{out,blocked}}
+async function syFind(g){if(syS.fid&&syS.dir===g.fid)return syS.fid;const f=(await gdList("'"+gdQ(g.fid)+"' in parents and name = '"+SYF+"' and trashed = false"))[0];syS.fid=f?f.id:null;syS.dir=g.fid;sySave();return syS.fid}
+const syMeta=async id=>(await gdF(DAPI+'/'+id+'?fields=id,modifiedTime,trashed')).json();
+async function syWrite(g,id,obj){const b=new Blob([JSON.stringify(obj)],{type:'application/json'});
+ if(id)return (await gdF(UAPI+'/'+id+'?uploadType=media&fields=id,modifiedTime',{method:'PATCH',headers:{'Content-Type':'application/json'},body:b})).json();
+ const fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name:SYF,parents:[g.fid],mimeType:'application/json'})],{type:'application/json'}));fd.append('file',b);
+ return (await gdF(UAPI+'?uploadType=multipart&fields=id,modifiedTime',{method:'POST',body:fd})).json()}
+async function syOnce(force){
+ let g=gdSt();if(!(g.fid&&g.iid&&g.fok)){syIn=true;try{g=await gdDirs()}finally{syIn=false}}
+ let id=await syFind(g),meta=null;
+ if(id){try{meta=await syMeta(id)}catch(e){if(e&&e.code==='http'&&/^404/.test(e.message||'')){id=null}else throw e}if(meta&&meta.trashed){id=null;meta=null}if(!id){syS.fid=null;sySave()}}
+ const rmt=meta?meta.modifiedTime:null;
+ if(!force&&!syS.dirty&&rmt&&rmt===syS.rv){syS.t=Date.now();sySave();sySet('');return 'same'}
+ const ed0=syEd;sySet('جارٍ المزامنة…');
+ let R=null,rup={},by='';
+ if(id){const j=await (await gdF(DAPI+'/'+id+'?alt=media')).json();if(j&&j.d){R=j.d;rup=j.up||{};by=j.by||''}}
+ const L=await syRef(),B=syS.b||{},now=Date.now();
+ for(const c of SYC){const bm=(B.i&&B.i[c])||{};(L[c]||[]).forEach(x=>{if(x&&x.id!=null&&syH(x)!==bm[x.id]){x._t=now;const y=(db[c]||[]).find(q=>q&&q.id===x.id);if(y)y._t=now}})}
+ let M=L,blocked=false;if(R){const m=syMerge(L,R,B);M=m.out;blocked=m.blocked}
+ for(const h in rup)if(!g.up[h])g.up[h]=rup[h];
+ const loc=new Map();for(const [u,h] of gdHC)loc.set(h,u);
+ const Mj=JSON.stringify(M),H=[...new Set([...Mj.matchAll(/"gd:([0-9a-f]{24})"/g)].map(x=>x[1]))];
+ const need=H.filter(h=>!loc.has(h)&&g.up[h]);let i=0;
+ for(const h of need){i++;sySet('تنزيل الصور من الجهاز الآخر: '+i+' من '+need.length);const b=await (await gdF(DAPI+'/'+g.up[h]+'?alt=media')).blob();let u=await gdURL(b);if(!u.startsWith('data:image/'))u='data:image/jpeg;base64,'+u.slice(u.indexOf(',')+1);loc.set(h,u);gdHC.set(u,h)}
+ if(syEd!==ed0)return 'retry';
+ if(!R||Mj!==JSON.stringify(R)){
+  const ups=H.filter(h=>!g.up[h]&&loc.has(h));i=0;
+  for(const h of ups){i++;sySet('رفع الصور: '+i+' من '+ups.length);const b=gdBlob(loc.get(h)),ex=((b.type.split('/')[1]||'jpg').replace('jpeg','jpg')).replace(/[^a-z0-9]/gi,'');g.up[h]=await gdPut(h+'.'+ex,g.iid,b)}
+  sySet('إرسال التغييرات…');
+  if(id){const m2=await syMeta(id);if(m2.modifiedTime!==rmt)return 'retry'}
+  const w=await syWrite(g,id,{v:1,t:now,by:syDev(),up:g.up,d:M});
+  if(w&&w.id){syS.fid=w.id;syS.dir=g.fid}syS.rv=(w&&w.modifiedTime)||null;
+ }else syS.rv=rmt;
+ if(syEd!==ed0)return 'retry';
+ const got=Mj!==JSON.stringify(L);
+ if(got){
+  const real=JSON.parse(Mj,(k,v)=>typeof v==='string'&&/^gd:[0-9a-f]{24}$/.test(v)?(loc.get(v.slice(3))||''):v),gd=db.gd;
+  for(const k of Object.keys(db))if(k!=='gd'&&!(k in real))delete db[k];
+  Object.assign(db,real);db.gd=gd;
+ }
+ syS.b=syBase(M);syS.dirty=0;syS.t=Date.now();sySave();
+ syIn=true;save();syIn=false;sySet('');
+ if(got){const sh=$('#sh');if(!(sh&&sh.className==='o'))try{r()}catch(e){}toast('🔄 وصلت تحديثات من '+(by&&by!==syDev()?by:'الجهاز الآخر'))}
+ if(blocked)toast('تنبيه: لم تُحذف بعض الحالات تلقائياً للأمان، راجعها يدوياً');
+ return 'ok'}
+async function syRun(force){
+ if(!syOn())return 'off';if(syBusy||gdBusy){if(!force){clearTimeout(syT);syT=setTimeout(()=>syRun(false),15000)}return 'off'}const g=db.gd||{};
+ if(!navigator.onLine)return 'offline';if(!gdHasTok()){gdBan();return 'tok'}
+ if(!force){const sh=$('#sh'),ae=document.activeElement;if((sh&&sh.className==='o')||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))){clearTimeout(syT);syT=setTimeout(()=>syRun(false),20000);return 'later'}}
+ syBusy=true;let s='err';
+ try{for(let a=0;a<3;a++){s=await syOnce(force);if(s!=='retry')break}if(s==='retry'){syS.dirty=1;sySave();sySet('')}}
+ catch(e){if(e&&e.code==='http'&&/^404/.test(e.message||'')){syS.fid=null;sySave()}sySet('لم تتم المزامنة: '+gdErr(e));s='err'}
+ finally{syBusy=false;gdBan()}
+ return s}
+function syNow(){
+ const p=gdToken(true);sySet('جارٍ الاتصال بكوكل…');
+ p.then(()=>syRun(true)).then(s=>{if(s==='ok'||s==='same'){toast('✓ تمت المزامنة');sySet('')}else if(s==='off')toast(gdBusy?'انتظر حتى ينتهي الحفظ الجاري':syOn()?'المزامنة جارية الآن…':'فعّل المزامنة التلقائية أولاً');else if(s==='offline')toast('لا يوجد اتصال بالإنترنت')}).catch(e=>{const m=gdErr(e);sySet(m);toast(m)});
+}
+function vSy(){const on=syOn();
+ return `<div class="cd"><b>🔄 مزامنة الأجهزة (الهاتف والآيباد)</b><p class="mut">أي معلومة تُدخلها على جهاز تظهر على الجهاز الآخر تلقائياً خلال دقيقة تقريباً عند توفر الإنترنت. سجّل الدخول بنفس حساب كوكل على الجهازين.</p>
+<p id="sym" style="font-weight:700;margin:8px 0">${esc(syTxt())}</p>
+<div class="row2"><button class="btn" onclick="syNow()">🔄 مزامنة الآن</button></div>
+<label class="ck"><input type="checkbox"${on?' checked':''} onchange="gdSt().sync=this.checked;save();gdBan();if(this.checked)syRun(true)">مزامنة تلقائية بين الأجهزة</label>
+<p class="mut">هذا الجهاز: ${syDev()}. بدون إنترنت يعمل التطبيق كالمعتاد، وتُرسل التغييرات تلقائياً عند عودة الاتصال.</p></div>`}
+function gdBan(){
+ let b=document.getElementById('gdb');const g=db.gd||{};
+ const sy=g.linked&&syOn()&&navigator.onLine&&!gdHasTok();
+ const show=sy||(g.linked&&g.auto!==false&&!gdBusy&&(!g.last||Date.now()-g.last>24*3600e3)&&!gdHasTok());
+ if(!show){if(b)b.remove();return}
+ if(!b){b=document.createElement('button');b.id='gdb';b.type='button';b.style.cssText='position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:14px;z-index:50;background:#0E6B73;color:#fff;border:0;border-radius:24px;padding:12px 18px;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:44px;max-width:calc(100vw - 28px)';document.body.appendChild(b)}
+ b.onclick=sy?()=>{const p=gdToken(true);p.then(()=>syRun(true)).then(()=>gdAuto()).catch(e=>toast(gdErr(e)))}:()=>gdNow();
+ b.textContent=sy?'🔄 اضغط لمزامنة البيانات مع الأجهزة الأخرى':'☁️ لم تُحفظ نسخة في كوكل منذ أكثر من يوم، اضغط للحفظ';
+}
+setInterval(()=>{if(document.visibilityState==='visible')syRun(false)},60e3);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>syRun(false),1500)});
+addEventListener('online',()=>setTimeout(()=>syRun(false),3000));
 /* تعديل وتطوير النظام */
 const CFN=[['cn','اسم العيادة المختصر (يظهر في الرسائل)'],['full','اسم العيادة الكامل (الوصفة المطبوعة والرسائل)'],['dl','أسماء الأطباء في الوصفة المطبوعة'],['ph','رقم الحجز'],['tg','رقم تيليجرام لإرسال الأرشيف']];
 function cfgSet(k,v){db.cfg=db.cfg||{};db.cfg[k]=v;save();toast('تم الحفظ')}
@@ -912,9 +1076,19 @@ async function pdf(){
  }catch(e){if(!e||e.code!=='declined')toast('تعذّر إنشاء الملف: '+((e&&(e.code||e.message))||e))}
 }
 if(tab==='rx')pp();
+/* التحديث التلقائي */
+const APPV='2026.12.11-1';let upT=Date.now();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{})}
+async function upChk(){
+ if(!navigator.onLine||location.protocol!=='https:')return;
+ try{const t=await (await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/name="app-version" content="([^"]+)"/);
+  if(m&&m[1]!==APPV&&!document.getElementById('upb')){const b=document.createElement('button');b.id='upb';b.type='button';b.textContent='⟳ يوجد تحديث جديد للتطبيق، اضغط للتحديث';b.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;background:#C8431F;color:#fff;border:0;border-radius:24px;padding:12px 18px;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:44px';b.onclick=async()=>{try{useIDB&&await flushSave()}catch(e){}try{const rg=await navigator.serviceWorker.getRegistration();rg&&await rg.update()}catch(e){}location.reload()};document.body.appendChild(b)}
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-upT>10*60e3){upT=Date.now();upChk()}});
+setTimeout(upChk,8000);
+
 boot();
 </script>
 </body>
 </html>
-
-</body></html>
