@@ -86,6 +86,7 @@ tbody tr[onclick]{cursor:pointer}
 .bd .pi{margin-bottom:14px}.bd .pi b{display:block}.bd .pi div{font-size:.82em;color:#222;padding-inline-start:36px}
 .bd .nt{margin-top:10px;border-top:1px dashed #999;padding-top:8px;font-size:.85em}
 .pwx{-webkit-text-security:disc;text-security:disc;letter-spacing:2px}
+body:has(#sh.o) #gdb,body.ov #gdb{display:none}
 </style>
 </head>
 <body>
@@ -737,7 +738,7 @@ function gdBan(){
  let b=document.getElementById('gdb');const g=db.gd||{};
  const show=g.linked&&g.auto!==false&&!gdBusy&&(!g.last||Date.now()-g.last>24*3600e3)&&!gdHasTok();
  if(!show){if(b)b.remove();return}
- if(!b){b=document.createElement('button');b.id='gdb';b.type='button';b.style.cssText='position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:14px;z-index:50;background:#0E6B73;color:#fff;border:0;border-radius:24px;padding:12px 18px;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:44px';b.onclick=()=>gdNow();document.body.appendChild(b)}
+ if(!b){b=document.createElement('button');b.id='gdb';b.type='button';b.style.cssText='position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;z-index:40;background:#0E6B73;color:#fff;border:0;border-radius:18px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.2);min-height:36px;opacity:.95';b.onclick=()=>gdNow();document.body.appendChild(b)}
  b.textContent='☁️ لم تُحفظ نسخة في كوكل منذ أكثر من يوم، اضغط للحفظ';
 }
 function gdPick(){
@@ -917,7 +918,7 @@ function gdBan(){
  if(!show){if(b)b.remove();return}
  if(!b){b=document.createElement('button');b.id='gdb';b.type='button';b.style.cssText='position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:14px;z-index:50;background:#0E6B73;color:#fff;border:0;border-radius:24px;padding:12px 18px;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);min-height:44px;max-width:calc(100vw - 28px)';document.body.appendChild(b)}
  b.onclick=sy?()=>{const p=gdToken(true);p.then(()=>syRun(true)).then(()=>gdAuto()).catch(e=>toast(gdErr(e)))}:()=>gdNow();
- b.textContent=sy?'🔄 اضغط لمزامنة البيانات مع الأجهزة الأخرى':'☁️ لم تُحفظ نسخة في كوكل منذ أكثر من يوم، اضغط للحفظ';
+ b.textContent=sy?'🔄 مزامنة':'☁️ حفظ في كوكل';b.title=b.ariaLabel=sy?'اضغط لمزامنة البيانات مع الأجهزة الأخرى':'لم تُحفظ نسخة في كوكل منذ أكثر من يوم، اضغط للحفظ';
 }
 setInterval(()=>{if(document.visibilityState==='visible')syRun(false)},60e3);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>syRun(false),1500)});
