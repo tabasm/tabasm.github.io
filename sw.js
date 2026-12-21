@@ -1,8 +1,8 @@
 /* عيادة تَبسم: يعمل بدون إنترنت، ويجلب أحدث نسخة عند توفر الإنترنت */
-const C='tabasam-v11';
+const C='tabasam-v12';
 const CORE=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
 const LIBS=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'];
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(async c=>{await c.addAll(CORE);for(const u of LIBS){try{const r=await fetch(u,{mode:'no-cors'});await c.put(u,r)}catch(x){}}}))});
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(async c=>{await c.addAll(CORE);await c.add('xlsx.full.min.js').catch(()=>{});for(const u of LIBS){try{const r=await fetch(u,{mode:'no-cors'});await c.put(u,r)}catch(x){}}}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const q=e.request;if(q.method!=='GET')return;
