@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عيادة تَبسم">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-version" content="2026.12.23-4">
+<meta name="app-version" content="2026.12.23-5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عيادة تَبسم</title>
 <meta name="theme-color" content="#0E6B73">
@@ -262,6 +262,7 @@ async function boot(){
    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   }
  }catch(e){useIDB=false}
+ if(!hasLoc()){syS={};sySave();setTimeout(fiAsk,1200)}
  r();
  setTimeout(gdAuto,15000);setTimeout(()=>syRun(false),2500);
 }
@@ -819,26 +820,26 @@ function gdSt(){db.gd=db.gd||{};db.gd.up=db.gd.up||{};db.gd.log=db.gd.log||[];re
 const gdCid=()=>((db.gd&&db.gd.cid)||GCID_DEFAULT||'').trim();
 const gdHasTok=()=>!!gTok&&Date.now()<gExp-60e3;
 function gdKeep(t,x){gTok=t;gExp=Date.now()+(+x||3600)*1000;try{localStorage.setItem('gtk',JSON.stringify([gTok,gExp]));localStorage.setItem('gd_linked','1')}catch(e){}const g=gdSt();if(!g.linked){g.linked=true;save()}}
-function gdToken(inter){
+function gdToken(inter,pr){
  return new Promise((res,rej)=>{
   if(gdHasTok())return res(gTok);
   if(!inter)return rej({code:'no_token'});
   if(!gdCid())return rej({code:'no_cid'});
   if(!(window.google&&google.accounts&&google.accounts.oauth2))return rej({code:'no_gis'});
-  try{google.accounts.oauth2.initTokenClient({client_id:gdCid(),scope:GSC,
-   callback:t=>{if(!t||t.error)return rej({code:'auth',message:t&&t.error});gdKeep(t.access_token,t.expires_in);res(gTok)},
+  try{google.accounts.oauth2.initTokenClient({client_id:gdCid(),scope:GSC,login_hint:(db.gd&&db.gd.em)||undefined,
+   callback:t=>{if(!t||t.error)return rej({code:'auth',message:t&&t.error});gdKeep(t.access_token,t.expires_in);gdSame().then(()=>res(gTok),rej)},
    error_callback:e=>rej({code:'auth',message:e&&e.type})
-  }).requestAccessToken({prompt:(db.gd&&db.gd.linked)?'':'consent'})}catch(e){rej({code:'auth',message:e&&e.message})}
+  }).requestAccessToken({prompt:pr||((db.gd&&db.gd.linked)?'':'consent')})}catch(e){rej({code:'auth',message:e&&e.message})}
  })}
 function gdRedirect(){
  if(!gdCid())return toast(gdErr({code:'no_cid'}));
  flushSave&&useIDB&&flushSave();
  const u=location.origin+location.pathname;
- location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:gdCid(),redirect_uri:u,response_type:'token',scope:GSC,include_granted_scopes:'true',prompt:(db.gd&&db.gd.linked)?'':'consent'});
+ location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:gdCid(),redirect_uri:u,response_type:'token',scope:GSC,include_granted_scopes:'true',prompt:(db.gd&&db.gd.linked)?'':'consent'})+(db.gd&&db.gd.em?'&login_hint='+encodeURIComponent(db.gd.em):'');
 }
 function gdErr(e){const c=e&&e.code,m=String(e&&e.message||'');
  if(e instanceof TypeError||c==='net')return 'لا يوجد اتصال بالإنترنت، حاول عند توفره';
- return({no_cid:'أدخل «مفتاح ربط كوكل» (Client ID) في الأسفل أولاً',no_gis:'لم تُحمَّل خدمة كوكل، تأكد من الإنترنت ثم أعد فتح التطبيق',
+ return({wrong_acct:'اخترت حساب كوكل مختلفاً ('+m+'). اختر حساب العيادة'+(db.gd&&db.gd.em?': '+db.gd.em:' المستخدم سابقاً'),no_cid:'أدخل «مفتاح ربط كوكل» (Client ID) في الأسفل أولاً',no_gis:'لم تُحمَّل خدمة كوكل، تأكد من الإنترنت ثم أعد فتح التطبيق',
   auth:m==='popup_closed'?'أُغلقت نافذة كوكل قبل إكمال الدخول':m==='popup_failed_to_open'?'لم تُفتح نافذة كوكل، استخدم «طريقة دخول بديلة»':(m==='access_denied'?'لم تُمنح الموافقة على الوصول إلى كوكل درايف':'لم يكتمل تسجيل الدخول بكوكل: '+m.slice(0,80)),
   no_token:'انتهت جلسة كوكل، اضغط «حفظ الآن» لتسجيل الدخول من جديد',
   http:'رفضت كوكل العملية: '+m.slice(0,140)}[c])||('حدث خطأ: '+String(c||m||e).slice(0,140))}
@@ -901,6 +902,7 @@ async function gdFiles(g){
  return (await gdList("'"+gdQ(g.fid)+"' in parents and name contains 'tabasam-data_' and trashed = false")).map(f=>({id:f.id,st:String(f.name).replace(/^tabasam-data_/,'').replace(/\.zip$/,'')}))}
 async function gdPrune(g){for(const x of (await gdFiles(g)).slice(GDK))await gdF(DAPI+'/'+x.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}
 function gdNow(){
+ if(!hasLoc()&&!(db.gd&&db.gd.last))return fiGo();
  const p=gdToken(true);gdSet('جارٍ الاتصال بكوكل…');
  p.then(()=>gdBackup(false)).then(s=>{if(s==='busy')return toast('الحفظ جارٍ الآن…');toast('✓ تم الحفظ في كوكل درايف');r();syRun(true)}).catch(e=>{const m=gdErr(e);gdSet(m);toast(m);gdChk()});
 }
@@ -940,7 +942,7 @@ async function gdRestore(i){
   ask('استرجاع نسخة '+esc(x.st.split('_')[0])+' ('+o.recs.length+' حالة) واستبدال كل البيانات الحالية؟',()=>gdApply(txt,o));
  }catch(e){gdBusy=false;const m=gdErr(e);gdSet(m);toast(m)}
 }
-async function gdApply(txt,o){
+async function gdApply(txt,o,quiet){
  if(gdBusy)return;gdBusy=true;
  try{
   const up=(o.gd&&o.gd.up)||{},H=[...new Set([...txt.matchAll(/"gd:([0-9a-f]{24})"/g)].map(m=>m[1]))],M={};let miss=0,i=0;
@@ -954,17 +956,17 @@ async function gdApply(txt,o){
   (function cl(a){if(a&&typeof a==='object')for(const k in a){if(a[k]===GDX)a[k]='';else cl(a[k])}})(n);
   const ph=db.ph,cid=db.gd&&db.gd.cid;db=Object.assign({recs:[],exp:[],docs:['د.أنس محمد'],pct:50,inv:50,rt:{}},n);if(ph)db.ph=ph;else delete db.ph;
   const g=gdSt();if(cid)g.cid=cid;g.linked=true;
-  save();gdBusy=false;gdSet('');tab='arch';r();
+  save();gdBusy=false;gdSet('');if(quiet)return;tab='arch';r();
   toast(miss?'تمت الاستعادة، وتعذّر تنزيل '+miss+' صورة':'✓ تمت الاستعادة من كوكل درايف');
  }catch(e){gdBusy=false;const m=gdErr(e);gdSet(m);toast(m)}
 }
 function gdCidSet(v){v=String(v||'').trim();const g=gdSt();if(v&&!/\.apps\.googleusercontent\.com$/.test(v))return toast('المفتاح يجب أن ينتهي بـ .apps.googleusercontent.com');g.cid=v;save();toast(v?'تم حفظ مفتاح الربط':'تم حذف المفتاح');r()}
-function gdOut(){ask('فصل حساب كوكل عن هذا الجهاز؟ (النسخ المحفوظة في درايف تبقى)',()=>{try{gTok&&google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}gTok=null;gExp=0;try{localStorage.removeItem('gtk')}catch(e){}const g=gdSt();g.linked=false;delete g.fid;delete g.iid;delete g.fok;delete g.sig;delete g.chk;delete g.last;g.up={};g.log=[];syS={};sySave();save();r();toast('تم فصل الحساب، يمكنك الآن الربط بحساب آخر')})}
+function gdOut(){ask('فصل حساب كوكل عن هذا الجهاز؟ (النسخ المحفوظة في درايف تبقى)',()=>{try{gTok&&google.accounts.oauth2.revoke(gTok,()=>{})}catch(e){}gTok=null;gExp=0;try{localStorage.removeItem('gtk')}catch(e){}const g=gdSt();g.linked=false;delete g.em;delete g.fid;delete g.iid;delete g.fok;delete g.sig;delete g.chk;delete g.last;g.up={};g.log=[];syS={};sySave();save();r();toast('تم فصل الحساب، يمكنك الآن الربط بحساب آخر')})}
 function gdChk(){
  const el=document.getElementById('gdc');if(!el)return;const g=db.gd||{};let t,c;
  if(!gdCid()){t='✗ لم يُدخل مفتاح ربط كوكل بعد (في الأسفل)';c='#b42318'}
- else if(gdHasTok()){t='✓ مربوط بحساب كوكل، والحفظ يعمل';c='#067647'}
- else if(g.linked){t='✓ مربوط بحساب كوكل، وسيُطلب تأكيد الدخول عند الحفظ';c='#067647'}
+ else if(gdHasTok()){t='✓ مربوط بحساب '+(g.em||'كوكل')+'، والحفظ يعمل';c='#067647'}
+ else if(g.linked){t='✓ مربوط بحساب '+(g.em||'كوكل')+'، وسيُطلب تأكيد الدخول عند الحفظ';c='#067647'}
  else{t='○ غير مربوط بعد: اضغط «ربط حساب كوكل والحفظ الآن»';c='#B54708'}
  el.textContent=t;el.style.color=c;
 }
@@ -1007,8 +1009,8 @@ function syMerge(L,R,B){
  for(const c of SYC){
   const bm=B.i?(B.i[c]||{}):null,Lm=new Map(),Rm=new Map();
   (L[c]||[]).forEach(x=>{if(x&&x.id!=null)Lm.set(x.id,x)});(R[c]||[]).forEach(x=>{if(x&&x.id!=null)Rm.set(x.id,x)});
-  let rd=0,bn=0;if(bm)for(const id in bm){bn++;if(!Rm.has(id)&&Lm.has(id)&&syH(Lm.get(id))===bm[id])rd++}
-  const blk=rd>Math.max(5,bn*.3);if(blk)blocked=true;
+  let rd=0,ld=0,bn=0;if(bm)for(const id in bm){bn++;if(!Rm.has(id)&&Lm.has(id)&&syH(Lm.get(id))===bm[id])rd++;if(!Lm.has(id)&&Rm.has(id)&&syH(Rm.get(id))===bm[id])ld++}
+  const blk=rd>Math.max(5,bn*.3),lst=ld>Math.max(5,bn*.3);if(blk||lst)blocked=true;/* lst: الجهاز فقد بياناته، فلا تُحذف من كوكل */
   const ids=[...Lm.keys()];for(const id of Rm.keys())if(!Lm.has(id))ids.push(id);
   const res=[];
   for(const id of ids){
@@ -1016,7 +1018,7 @@ function syMerge(L,R,B){
    const lc=b===undefined?!!l:hl!==b,rc=b===undefined?!!r:hr!==b;let v;
    if(!rc)v=l;else if(!lc)v=r;else if(hl===hr)v=l;else if(!l||!r)v=l||r;
    else{const tl=+l._t||0,tr=+r._t||0,big=JSON.stringify(l).length>=JSON.stringify(r).length?l:r;v=first?big:(tl>tr?l:tr>tl?r:big)}
-   if(!v&&blk&&l)v=l;
+   if(!v&&blk&&l)v=l;if(!v&&lst&&r)v=r;
    if(v)res.push(v)}
   out[c]=res}
  const S=B.s||{},sc=(lv,rv,b)=>{const hl=syH(lv),hr=syH(rv);if(b===undefined)return rv!==undefined?rv:lv;const lc=hl!==b,rc=hr!==b;if(!rc)return lv;if(!lc)return rv;return lv};
@@ -1088,6 +1090,8 @@ function vSy(){const on=syOn();
 <p id="sym" style="font-weight:700;margin:8px 0">${esc(syTxt())}</p>
 <div class="row2"><button class="btn" onclick="syNow()">🔄 مزامنة الآن</button></div>
 <label class="ck"><input type="checkbox"${on?' checked':''} onchange="gdSt().sync=this.checked;save();gdBan();if(this.checked)syRun(true)">مزامنة تلقائية بين الأجهزة</label>
+<label class="ck"><input type="checkbox"${db.gd&&db.gd.ren===false?'':' checked'} onchange="gdSt().ren=this.checked;save()">تجديد اتصال كوكل تلقائياً أثناء الاستخدام</label>
+<p class="mut">تنتهي جلسة كوكل كل ساعة، فتظهر نافذة كوكل لحظة ثم تُغلق وحدها عند التنقل بين الأقسام أو الحفظ. إذا أوقفت هذا الخيار فاضغط زر «🔄 مزامنة» بنفسك.</p>
 <p class="mut">هذا الجهاز: ${syDev()}. بدون إنترنت يعمل التطبيق كالمعتاد، وتُرسل التغييرات تلقائياً عند عودة الاتصال.</p></div>`}
 function gdBan(){
  let b=document.getElementById('gdb');const g=db.gd||{};
@@ -1101,6 +1105,52 @@ function gdBan(){
 setInterval(()=>{if(document.visibilityState==='visible')syRun(false)},60e3);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>syRun(false),1500)});
 addEventListener('online',()=>setTimeout(()=>syRun(false),3000));
+const hasLoc=()=>!!(db.recs.length||db.exp.length||(db.xin||[]).length||(db.imps||[]).length);
+/* إرسال ما لم يُرسل عند مغادرة التطبيق */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&syS.dirty)syRun(false)});
+/* تحميل خدمة كوكل عند عودة الإنترنت إذا فُتح التطبيق بدونه */
+function gisLoad(){if(window.google&&google.accounts)return;const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.async=true;document.head.appendChild(e)}
+addEventListener('online',gisLoad);
+/* تجديد جلسة كوكل (تنتهي كل ساعة) مع أول ضغطة تنقّل أو حفظ */
+let rnT=0,rnF=0;
+function gdRenew(){
+ const g=db.gd;if(!g||!g.linked||g.ren===false||(!syOn()&&g.auto===false)||gdHasTok()||gdBusy||!navigator.onLine||!(window.google&&google.accounts))return;
+ if(rnF>=2||Date.now()-rnT<10*60e3)return;rnT=Date.now();
+ gdToken(true).then(()=>{rnF=0;gdBan();syRun(false);setTimeout(gdAuto,20000)}).catch(()=>{rnF++;gdBan()})}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[onclick]');if(b&&/^(drw\(0\);)?go\(|^saveE\(/.test(b.getAttribute('onclick')))gdRenew()});
+/* جهاز جديد أو فارغ: جلب أحدث بيانات محفوظة في حساب كوكل. يعيد true إذا وُجدت */
+async function gdPull(){
+ const f=(await gdList("name = '"+gdQ(GDF)+"' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"))[0];if(!f)return false;
+ const g=gdSt();g.fid=f.id;g.iid=null;g.fok=1;syS={};sySave();
+ const F="'"+gdQ(f.id)+"' in parents and trashed = false and name ",S=(await gdList(F+"= '"+SYF+"'"))[0],Z=(await gdList(F+"contains 'tabasam-data_'"));
+ const viaSync=async()=>{const s=await syRun(true);if(s!=='ok'&&s!=='same')throw{code:'http',message:syMsg||'لم يكتمل التنزيل'};return hasD()};
+ const newer=S&&(!Z.length||String(S.modifiedTime)>=String(Z[0].modifiedTime));
+ if(newer&&g.sync!==false&&await viaSync())return true;
+ for(const x of Z.slice(0,5)){
+  const z=await JSZip.loadAsync(await (await gdF(DAPI+'/'+x.id+'?alt=media')).arrayBuffer()),q=z.file('clinic-data.json');if(!q)continue;
+  const txt=await q.async('string'),o=JSON.parse(txt);if(!o||!Array.isArray(o.recs)||(!o.recs.length&&!(o.exp||[]).length))continue;
+  await gdApply(txt,o,true);if(!hasD())throw{code:'http',message:gdMsg||'لم يكتمل التنزيل'};
+  if(S)await syRun(true);return true}
+ return S&&!newer?viaSync():false}
+const hasD=()=>hasLoc();
+/* البريد المربوط: حتى يُفتح نفس الحساب دائماً */
+async function gdMail(){try{const r=await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',{headers:{Authorization:'Bearer '+gTok}});if(!r.ok)return '';return String((await r.json()).user.emailAddress||'').toLowerCase()}catch(e){return ''}}
+async function gdSame(){const m=await gdMail(),g=gdSt();if(!m)return;
+ if(g.em&&g.em!==m){gTok=null;gExp=0;try{localStorage.removeItem('gtk')}catch(e){}throw{code:'wrong_acct',message:m}}
+ if(!g.em&&g.fid&&g.fok){let r=null;try{r=await fetch(DAPI+'/'+g.fid+'?fields=id',{headers:{Authorization:'Bearer '+gTok}})}catch(e){}if(!r||(!r.ok&&r.status!==404))return;if(r.status===404){gTok=null;gExp=0;try{localStorage.removeItem('gtk')}catch(e){}throw{code:'wrong_acct',message:m}}}
+ if(!g.em){g.em=m;const k=syIn;syIn=true;save();syIn=k}}
+function fiAsk(){if(hasLoc()||(db.gd&&db.gd.linked))return;try{if(localStorage.getItem('t_new'))return}catch(e){}
+ sheet('<h3>هل توجد بيانات سابقة للعيادة؟</h3><p>إذا كان هذا الهاتف جديداً، سجّل الدخول بنفس حساب كوكل المستخدم على الجهاز السابق، وتعود كل المعلومات والصور.</p><button class="btn" onclick="fiGo()">☁️ استرجاع بياناتي من كوكل</button><button class="btn s" onclick="try{localStorage.setItem(\'t_new\',1)}catch(e){}closeSheet()">بدء بدون بيانات سابقة</button>')}
+function fiGo(){
+ const p=gdToken(true,'select_account');sheet('<h3>استرجاع البيانات</h3><p id="fr" style="font-weight:700">بانتظار تسجيل الدخول…</p><p class="mut">لا تغلق التطبيق حتى ينتهي التنزيل.</p>',1);
+ const tm=setInterval(()=>{const e=document.getElementById('fr'),m=syMsg||gdMsg;if(e&&m)e.textContent=m},400);
+ const bad=(h,m)=>sheet('<h3>'+h+'</h3><p>'+esc(m)+'</p><button class="btn" onclick="fiGo()">إعادة المحاولة</button><button class="btn s" onclick="closeSheet()">إغلاق</button>');
+ p.then(()=>gdPull()).then(ok=>{clearInterval(tm);
+  if(ok){gdSt().linked=true;save();closeSheet();tab='pt';r();toast('✓ عادت بياناتك من كوكل: '+db.recs.length+' حالة');setTimeout(gdAuto,20000);return}
+  const m=(db.gd&&db.gd.em)||'';gTok=null;gExp=0;try{localStorage.removeItem('gtk')}catch(e){}const g=gdSt();g.linked=false;['em','fid','iid','fok'].forEach(k=>delete g[k]);save();
+  bad('لا توجد بيانات في هذا الحساب','لم نجد نسخة محفوظة في '+(m||'هذا الحساب')+'. جرّب حساب كوكل الآخر الذي كان مستخدماً على الجهاز السابق.')
+ }).catch(e=>{clearInterval(tm);bad('لم يكتمل الاسترجاع',gdErr(e))})}
+
 /* تعديل وتطوير النظام */
 /* ===== الخانات الشهرية والسنوية ===== */
 Object.defineProperty(TL,'old',{value:'ملف سابق'});SV.old='دين سابق';
@@ -1891,7 +1941,7 @@ function rcMnu(id){const x=db.recs.find(q=>q.id===id);if(!x)return;
 if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('#nav').offsetHeight;if(h)document.documentElement.style.setProperty('--nh',h+'px')}).observe($('#nav'));
 
 /* التحديث التلقائي */
-const APPV='2026.12.23-4';let upT=Date.now();
+const APPV='2026.12.23-5';let upT=Date.now();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{})}
 async function upChk(){
  if(!navigator.onLine||location.protocol!=='https:')return;
