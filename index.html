@@ -92,7 +92,7 @@ tbody tr[onclick]{cursor:pointer}
 .bd .nt{margin-top:10px;border-top:1px dashed #999;padding-top:8px;font-size:.85em}
 .pwx{-webkit-text-security:disc;text-security:disc;letter-spacing:2px}
 body:has(#sh.o) #gdb,body.ov #gdb{display:none}
-.fb{margin:12px 0}.fr{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fd{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px inherit;font-family:inherit;cursor:pointer}.fd i{font-style:normal;font-size:12px;background:var(--bg);color:var(--mut);border-radius:20px;padding:1px 8px;margin-inline-start:4px}.fd.on{background:var(--pri);border-color:var(--pri);color:#fff}.fd.im{border-style:dashed;border-color:var(--pri)}
+body.tb .mny th,body.tb .mny td{padding-inline:7px;font-size:13.5px}body.tb .mny th{white-space:normal}.fb{margin:12px 0}.fr{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fd{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px inherit;font-family:inherit;cursor:pointer}.fd i{font-style:normal;font-size:12px;background:var(--bg);color:var(--mut);border-radius:20px;padding:1px 8px;margin-inline-start:4px}.fd.on{background:var(--pri);border-color:var(--pri);color:#fff}.fd.im{border-style:dashed;border-color:var(--pri)}
 .ptt td,.ptt th{white-space:normal;padding:10px 8px}.ptt .nw,.ptt td:last-child{white-space:nowrap}button.ptc{font-family:inherit;color:var(--ink);cursor:pointer;min-height:32px;padding:4px 10px}
 .img{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 12px}.img .hit select{border-color:var(--pri);background:#e6f2f3}.ovb select{min-height:44px}
 @media(max-width:560px){.ptt .h2{display:none}.ptt td,.ptt th{padding:10px 6px}.ptt .ptc{white-space:normal}.fd{padding:8px 11px;font-size:14px}}@media(max-width:430px){.ptt .h1{display:none}}
@@ -612,10 +612,25 @@ ${fBar('cdebt',BM,{all:['كل الديون المفتوحة',BM.length]})}
 <div class="tw"><table><thead><tr><th>الجهة</th><th>النوع</th><th>الحالات</th><th>التكلفة</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>${a.map(g=>`<tr><td><b>${esc(g.n)}</b></td><td>${g.k}</td><td>${g.cs}</td><td>${mr(g.c)}</td><td>${mr(g.p)}</td><td class="dg">${mr(g.r)}</td></tr>`).join('')||'<tr><td colspan="6" class="em">لا توجد مبالغ متبقية للمختبرات أو الشركات.</td></tr>'}${a.length?`<tr class="tot"><td colspan="3">الإجمالي</td><td>${mr(a.reduce((t,g)=>t+g.c,0))}</td><td>${mr(a.reduce((t,g)=>t+g.p,0))}</td><td>${mr(T)}</td></tr>`:''}</tbody></table></div>
 <h4>تفصيل الحالات</h4><div class="tw"><table><thead><tr><th>المريض</th><th>الجهة</th><th>القسم</th><th>التكلفة</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>${C.map(e=>`<tr><td>${esc(e.x.name)}</td><td>${e.k} ${esc(e.n)}</td><td>${TL[e.x.type].replace('مرضى ','')}</td><td>${mr(e.c)}</td><td>${mr(e.p)}</td><td class="dg">${mr(e.r)}</td></tr>`).join('')||'<tr><td colspan="6" class="em">—</td></tr>'}</tbody></table></div>`}
 /* المصاريف */
+const xpOf=m=>db.exp.filter(e=>(e.d||'').slice(0,7)===m).sort((a,b)=>b.d.localeCompare(a.d));
+function xpT(m){const l=xpOf(m);return `<div class="tw"><table><thead><tr><th>التاريخ</th><th>المصروف</th><th>السعر</th><th></th></tr></thead><tbody>${l.map(e=>`<tr><td>${e.d}</td><td>${esc(e.n)}</td><td>${money(e.a)}</td><td><button class="sm" onclick="xpBox('','${e.id}')">تعديل</button> <button class="sm g" onclick="delx('${e.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="em">لا مصاريف في هذا الشهر.</td></tr>'}${l.length?`<tr class="tot"><td colspan="2">المجموع</td><td>${money(sum(l,'a'))}</td><td></td></tr>`:''}</tbody></table></div>`}
 function vExp(){
- const l=db.exp.filter(e=>e.d.slice(0,7)===mo).sort((a,b)=>b.d.localeCompare(a.d));
- return `<h2>قائمة المشتريات والمصاريف</h2><label>الشهر<input type="month" value="${mo}" onchange="mo=this.value;r()"></label><div class="cd"><div class="two"><label>اسم المصروف<input id="xn"></label><label>السعر (د.ع)<input id="xa" type="text" inputmode="text" placeholder="مثال: 25000 أو 25 ألف" oninput="mh(this)"><small class="mut"></small></label></div><label>التاريخ<input id="xd" type="date" value="${today()}"></label><button class="btn" onclick="addExp()">إضافة</button></div><div class="hero"><b>${money(sum(l,'a'))}</b><span>مصاريف الشهر</span></div><div class="tw"><table><thead><tr><th>التاريخ</th><th>المصروف</th><th>السعر</th><th></th></tr></thead><tbody>${l.map(e=>`<tr><td>${e.d}</td><td>${esc(e.n)}</td><td>${money(e.a)}</td><td><button class="sm g" onclick="delx('${e.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="em">لا مصاريف في هذا الشهر.</td></tr>'}</tbody></table></div>`}
-function addExp(){const n=$('#xn').value.trim(),a=+pm($('#xa').value),d=$('#xd').value;if(!n||!a||!d)return toast('اكتب اسم المصروف والسعر');db.exp.push({id:uid(),d,n,a});mo=d.slice(0,7);save();r()}
+ return `<h2>قائمة المشتريات والمصاريف</h2><label>الشهر<input type="month" value="${mo}" onchange="mo=this.value||mo;r()"></label><button class="btn" onclick="xpBox('${mo}')">➕ إضافة مصروف</button><div class="hero"><b>${money(sum(xpOf(mo),'a'))}</b><span>مصاريف ${mLb(mo)}</span></div>${xpT(mo)}`}
+/* المصروف يُحسب على شهر تاريخه، لا على يوم إدخاله */
+const xpD=m=>{const c=today().slice(0,7);if(m===c)return today();if(m>c)return m+'-01';const [y,n]=m.split('-').map(Number);return m+'-'+String(new Date(y,n,0).getDate()).padStart(2,'0')};
+function xpBox(m,id){
+ const e=id?db.exp.find(x=>x.id===id):null;if(id&&!e)return;
+ const c=today().slice(0,7),p=addM(c,-1),ch=(k,t)=>`<button type="button" class="fd" data-m="${k}" onclick="$('#xd').value=xpD('${k}');xpH()">${t}: ${mLb(k)}</button>`;
+ sheet(`<h3>${e?'تعديل المصروف':'إضافة مصروف'}</h3><label>اسم المصروف<input id="xn" value="${esc(e?e.n:'')}"></label><label>السعر (د.ع)<input id="xa" type="text" inputmode="text" placeholder="مثال: 25000 أو 25 ألف" value="${e?esc(e.a):''}" oninput="mh(this)"><small class="mut"></small></label><label>تاريخ المصروف<input id="xd" type="date" value="${e?e.d:xpD(m||c)}" onchange="xpH()" oninput="xpH()"></label><div class="fr" id="xc">${ch(p,'الشهر السابق')}${ch(c,'هذا الشهر')}</div><p id="xh" role="status"></p><div class="fr"><button class="btn" onclick="addExp('${id||''}')">${e?'حفظ التعديل':'حفظ'}</button>${e?'':'<button class="btn s" onclick="addExp(\'\',1)">حفظ وإضافة مصروف آخر</button>'}<button class="btn s" onclick="closeSheet()">إغلاق</button></div>`);
+ xpH();
+}
+function xpH(){const m=($('#xd').value||'').slice(0,7);$('#xh').innerHTML=m?`سيُحسب في تقرير <b>${mLb(m)}</b>`:'اختر التاريخ';document.querySelectorAll('#xc .fd').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+function addExp(id,more){
+ const n=$('#xn').value.trim(),a=+pm($('#xa').value),d=$('#xd').value;if(!n||!a||!d)return toast('اكتب اسم المصروف والسعر والتاريخ');
+ if(id){const e=db.exp.find(x=>x.id===id);if(!e){closeSheet();return toast('هذا المصروف محذوف')}Object.assign(e,{d,n,a})}else db.exp.push({id:uid(),d,n,a});
+ mo=d.slice(0,7);save();r();toast((id?'حُفظ في مصاريف ':'أُضيف إلى مصاريف ')+mLb(mo));
+ if(more){$('#xn').value='';$('#xa').value='';mh($('#xa'));$('#xn').focus()}else closeSheet();
+}
 function delx(id){ask('حذف المصروف؟',()=>{db.exp=db.exp.filter(x=>x.id!==id);save();r()})}
 /* الدخل اليومي */
 const own=()=>db.docs[0];
@@ -700,10 +715,11 @@ function vMon(){
  const gd=[...new Set(db.docs.slice(1).concat(ser.flatMap(z=>Object.keys(z.t.o))))];
  const gauges=gd.map(n=>gauge('الطبيب: '+esc(n),ser.map(z=>z.t.o[n]||0),ms)).join('')+gauge(esc(own()),ser.map(z=>z.t.an),ms,'a')+gauge('المستثمر',ser.map(z=>z.t.in),ms,'i')+gauge('إجمالي الدخل',ser.map(z=>z.t.t),ms,'t');
  const card=(l,v,c)=>`<div class="sc${c?' '+c:''}"><span>${l}</span><b>${mr(v)}</b><small>د.ع</small></div>`;
- return `<h2>الملخص الشهري والسنوي</h2>${mBar()}${mYear()}<h3 style="margin-top:14px">📁 ${mLb(mo)}</h3><label>الشهر<input type="month" value="${mo}" onchange="mo=this.value||mo;r()"></label>
+ return `<h2>الملخص الشهري والسنوي</h2>${mBar()}${mYear()}<h3 id="mdt" style="margin-top:14px">📁 تقرير ${mLb(mo)}</h3><label>الشهر<input type="month" value="${mo}" onchange="mo=this.value||mo;r()"></label>
 <div class="sg">${card('إجمالي دخل الشهر',t.t,'t')}${t.lab>0?card('تكلفة المختبر/الشركة',t.lab):''}${card('المشتريات والمصاريف',t.x)}${t.xe>0?card('إيرادات إضافية للمستثمر',t.xe,'i'):''}</div>
 <h4>الصافي بعد خصم المشتريات والمصاريف</h4>
 <div class="sg">${t.od.map(n=>card('الطبيب الآخر: '+esc(n),t.o[n]||0)).join('')}${card('نسبة '+esc(own()),t.an,'a')}${card('نسبة المستثمر',t.in,'i')}</div>
+<h4>مصاريف ${mLb(mo)}</h4><button class="btn" onclick="xpBox('${mo}')">➕ إضافة مصروف</button>${xpT(mo)}
 <h4>مقياس التحسن مقارنةً بالشهر السابق</h4><div class="gg">${gauges}</div><p class="mut">الأعمدة آخر 6 أشهر (الأخير هو الشهر المختار) وتُقارن بالصافي بعد المصاريف.</p>
 <div class="tw"><table><thead><tr><th></th><th>قبل المصاريف</th><th>حصته من المصاريف</th><th>الصافي</th></tr></thead><tbody>${t.od.map(n=>`<tr><td>${esc(n)}</td><td>${mr(t.o[n]||0)}</td><td>0</td><td>${mr(t.o[n]||0)}</td></tr>`).join('')}<tr><td>${esc(own())}</td><td>${mr(t.ga)}</td><td>${mr(t.xa)}</td><td>${mr(t.an)}</td></tr><tr><td>المستثمر${t.xe>0?'<br><small class="mut">منها إيرادات إضافية '+mr(t.xe)+'</small>':''}</td><td>${mr(t.gi)}</td><td>${mr(t.xi)}</td><td>${mr(t.in)}</td></tr></tbody></table></div>
 <p class="mut">المصاريف تُوزَّع بين ${esc(own())} والمستثمر بنسبة ${100-(db.inv??50)}% و${db.inv??50}%، ولا يتحمّل الطبيب الآخر منها شيئاً. حصة الطبيب الآخر تبقى كاملة.</p>
@@ -1086,11 +1102,13 @@ function vIncF(){
 function mBar(){
  if(!FS.mon||(FS.mon.m&&FS.mon.m!==mo))FS.mon={y:mo.slice(0,4),m:mo};
  return fBar('mon',evs().map(e=>[e.d.slice(0,7)]).concat(db.exp.concat(db.xin||[]).map(e=>[(e.d||'').slice(0,7)]).filter(q=>okM(q[0])),[[mo]]),{nc:1})}
+const mGo=m=>{fSet('mon',{y:m.slice(0,4),m});const e=$('#mdt');if(e)e.scrollIntoView({block:'start'})};
 function mYear(){
  const y=FS.mon.y,A=evs().filter(e=>e.d.slice(0,4)===y),S=new Set(A.map(e=>e.d.slice(0,7)));db.exp.concat(db.xin||[]).forEach(e=>{if((e.d||'').slice(0,4)===y)S.add(e.d.slice(0,7))});
- const R=[...S].sort().map(m=>({m,t:mSum(A.filter(e=>e.d.slice(0,7)===m),m)})),oo=t=>Object.values(t.o).reduce((a,b)=>a+b,0),sm=g=>R.reduce((a,q)=>a+g(q.t),0);
- const row=(l,g,c)=>`<tr${c}><td>${l}</td><td><b>${mr(g(t=>t.t))}</b></td><td>${mr(g(t=>t.lab))}</td><td>${mr(g(t=>t.x))}</td><td>${mr(g(oo))}</td><td><b>${mr(g(t=>t.an))}</b></td><td><b>${mr(g(t=>t.in))}</b></td></tr>`;
- return `<h4>📁 الملخص السنوي — ${y}</h4><div class="tw"><table><thead><tr><th>الشهر</th><th>الدخل</th><th>المختبر/الشركة</th><th>المصاريف</th><th>الأطباء الآخرون</th><th>صافي ${esc(own())}</th><th>صافي المستثمر</th></tr></thead><tbody>${R.map(q=>row('شهر '+(+q.m.slice(5)),g=>g(q.t),` onclick="${fJs('mon',{y,m:q.m})}"`)).join('')||'<tr><td colspan="7" class="em">لا بيانات في هذه السنة.</td></tr>'}${R.length?row('مجموع سنة '+y,sm,' class="tot"'):''}</tbody></table></div>`}
+ const c=today().slice(0,7);if(c.slice(0,4)===y)S.add(c);
+ const R=[...S].sort().map(m=>({m,t:mSum(A.filter(e=>e.d.slice(0,7)===m),m)})),oo=t=>Object.values(t.o).reduce((a,b)=>a+b,0),sm=g=>R.reduce((a,q)=>a+g(q.t),0),X=R.some(q=>q.t.xe>0);
+ const row=(l,g,c,z)=>`<tr${c}><td>${l}${z?' '+z:''}</td><td><b>${mr(g(t=>t.t))}</b></td>${X?`<td>${mr(g(t=>t.xe))}</td>`:''}<td>${mr(g(t=>t.lab))}</td><td>${mr(g(t=>t.x))}</td><td><b>${mr(g(t=>t.t+t.xe-t.lab-t.x))}</b></td><td>${mr(g(oo))}</td><td>${mr(g(t=>t.an))}</td><td>${mr(g(t=>t.in))}</td></tr>`;
+ return `<h4>📁 الدخل الشهري شهراً بشهر — ${y}</h4><button class="btn" onclick="xpBox()">➕ إضافة مصروف بتاريخ تختاره</button><div class="tw mny"><table><thead><tr><th>الشهر</th><th>الدخل</th>${X?'<th>إيرادات إضافية</th>':''}<th>المختبر/الشركة</th><th>المصاريف</th><th>الصافي الكلي</th><th>الأطباء الآخرون</th><th>صافي ${esc(own())}</th><th>صافي المستثمر</th></tr></thead><tbody>${R.map(q=>row('شهر '+(+q.m.slice(5)),g=>g(q.t),` onclick="mGo('${q.m}')"`,`<button class="sm" onclick="event.stopPropagation();xpBox('${q.m}')">➕ مصروف</button>`)).join('')||`<tr><td colspan="${X?9:8}" class="em">لا بيانات في هذه السنة.</td></tr>`}${R.length?row('مجموع سنة '+y,sm,' class="tot"'):''}</tbody></table></div><p class="mut">اضغط على الشهر لفتح تقريره. كل مصروف يُحسب على شهر تاريخه حتى لو أدخلته لاحقاً.</p>`}
 
 /* نموذج الملف السابق (مريض مستورد) */
 const clS=()=>`المستثمر ${db.inv??50}% و${esc(own())} ${100-(db.inv??50)}%`;
