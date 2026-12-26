@@ -44,6 +44,7 @@ h2{margin:6px 0;font-size:20px}h3{margin:0 0 8px;font-size:18px}
 .btn.up{display:inline-block;cursor:pointer;margin:8px 0}
 .sm{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;font:600 13px inherit;font-family:inherit}
 .sm.g{color:var(--acc)}
+.rco{margin:10px 0}.rct{font-size:14px;color:var(--mut,#5b7078)}.rcs{text-align:left;margin:6px 0}.rcp{border:1px solid var(--line);border-radius:10px;margin:6px 0;overflow:hidden}.rcp.on{border-color:var(--pri)}.rcb{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.rcb i{flex:none;width:22px;height:22px;border:1.5px solid var(--pri);border-radius:6px;font-style:normal;line-height:19px;text-align:center}.rcp.on .rcb{font-weight:700}.rcp.on .rcb i{background:var(--pri);color:#fff}.rcb small{margin-left:auto;font-weight:400;opacity:.7}.rcc{padding:4px 12px 10px}.rci{display:flex;align-items:center;gap:6px;margin:6px 0}.rci>span{min-width:52px;font-weight:600}.rci input{width:72px!important;margin:0!important;padding:8px!important;text-align:center;direction:ltr}.rca{display:flex;gap:8px;align-items:center;margin-top:6px}.rca select{width:auto!important;margin:0!important;padding:6px 10px!important}.rcm{display:flex;gap:8px;padding:2px 12px 6px}.rcm button{flex:1;min-height:40px;border:1px solid var(--pri);border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}.rcm button.on{background:var(--pri);color:#fff}.rcl{border-left:3px solid var(--pri);padding:3px 10px;margin:8px 0}.rcl div{margin-top:3px}.rcl span{display:inline-block;margin:0 10px 0 4px}.rcok{width:100%}
 .ptc{display:inline-block;background:var(--bg,#f2f6f7);border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:12px;margin:1px;white-space:nowrap}.ptg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ptg .btn{padding:8px 12px;font-size:14px}.ptsg{display:block;width:100%;text-align:right;margin:4px 0;padding:8px 10px}#psg{margin:-4px 0 8px}.gg.ptgg{grid-template-columns:repeat(3,1fr);gap:6px}.ptgg .sc{padding:8px}.ptgg .sc b{font-size:17px}
 input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:4px}
 label{display:block;margin:10px 0;font-size:14px;color:var(--mut)}
@@ -314,7 +315,7 @@ const remCell=(u,t)=>`<td><b class="${u>0?'dg':''}">${money(u)}</b>${t>0?`<br><s
 function debt0(x){let d;if(x.type==='rct'){d=0;x.ss.forEach(s=>{if(s.rem!=='')d=+s.rem||0})}else d=+x.rem||0;return Math.max(0,d-stSum(x)-(+x.disc||0))}
 const hist=x=>HX.filter(([k])=>x.h[k]).map(a=>a[1]).concat(x.hx?[x.hx]:[]).join('، ')||'—';
 function det0(x){const T=(x.teeth||[]).join(' '),m=n=>n===''||n==null?'—':money(n);
- return esc({ext:`${x.kind} ${T}`,comp:`${T}`,rct:`${T} ${x.diag||''} (جلسات: ${(x.ss||[]).filter(s=>s.note||s.img.length).length}/${(x.ss||[]).length})`,imp:`${T} ${x.company||''} | تكلفة الطبيب ${m(x.costDr)} | على المريض ${m(x.costPt)}`,ortho:`تكلفة الطبيب ${m(x.costDr)} | على المريض ${m(x.costPt)}`,crown:`${T} ${x.ptype||''} | مختبر: ${x.lab||'—'} | تكلفة الطبيب ${m(x.costDr)}${x.labCost?` | المختبر: مدفوع ${money(lpOf(x))} ومتبقي ${money(lrOf(x))}`:''}`,clean:`${x.ctype==='تبييض'?(x.wm||'تبييض'):(x.ctype||'تنظيف')} | جلسات: ${(x.cs||[]).length}`,old:[x.ot,x.oc?'التكلفة السابقة '+money(x.oc):'',x.op?'المدفوع سابقاً '+money(x.op):'',x.note].filter(Boolean).join(' | ')||'—'}[x.type])}
+ return esc({ext:`${x.kind} ${T}`,comp:`${T}`,rct:`${T} ${x.diag||''} (جلسات: ${(x.ss||[]).filter(s=>s.note||rcHas(s)||s.img.length).length}/${(x.ss||[]).length})`,imp:`${T} ${x.company||''} | تكلفة الطبيب ${m(x.costDr)} | على المريض ${m(x.costPt)}`,ortho:`تكلفة الطبيب ${m(x.costDr)} | على المريض ${m(x.costPt)}`,crown:`${T} ${x.ptype||''} | مختبر: ${x.lab||'—'} | تكلفة الطبيب ${m(x.costDr)}${x.labCost?` | المختبر: مدفوع ${money(lpOf(x))} ومتبقي ${money(lrOf(x))}`:''}`,clean:`${x.ctype==='تبييض'?(x.wm||'تبييض'):(x.ctype||'تنظيف')} | جلسات: ${(x.cs||[]).length}`,old:[x.ot,x.oc?'التكلفة السابقة '+money(x.oc):'',x.op?'المدفوع سابقاً '+money(x.op):'',x.note].filter(Boolean).join(' | ')||'—'}[x.type])}
 /* القوائم */
 function tdr(x){let d=x.dr||'';if(x.type==='rct')(x.ss||[]).forEach(z=>{if(z.dr)d=z.dr});return d||'—'}
 function dl(id){ask('حذف المريض؟',()=>{db.recs=db.recs.filter(x=>x.id!==id);save();r()})}
@@ -440,8 +441,8 @@ function nw(t){
  if(t==='rct')E.ss=[0,1,2,3].map(()=>({date:today(),note:'',img:[],dr:db.docs[0],paid:'',rem:'',sc:''}));
  stOpen=false;SSV=1;addFor=null;ed();
 }
-function ev(id){E=JSON.parse(JSON.stringify(db.recs.find(x=>x.id===id)));if(!E.st||!E.st.length)E.st=[{a:'',d:''}];if(E.disc==null)E.disc='';if(!E.lp)E.lp=[];if(E.labCost==null)E.labCost='';if(E.labPhone==null)E.labPhone='';if(!E.pic)E.pic={b:[],a:[]};stOpen=false;SSV=1;addFor=null;ed()}
-function saveE(){
+function ev(id){E=JSON.parse(JSON.stringify(db.recs.find(x=>x.id===id)));if(!E.st||!E.st.length)E.st=[{a:'',d:''}];if(E.disc==null)E.disc='';if(!E.lp)E.lp=[];if(E.labCost==null)E.labCost='';if(E.labPhone==null)E.labPhone='';if(!E.pic)E.pic={b:[],a:[]};if(E.type==='rct')rcFix();stOpen=false;SSV=1;addFor=null;ed()}
+function saveE(){if(E.type==='rct')rcFix();
  if(!E.name.trim())return toast('اكتب اسم المريض');E.name=E.name.replace(/\s+/g,' ').trim();
  const nS=ptSync(E.id?db.recs.find(x=>x.id===E.id):null);
  if(E.type!=='rct'){const old=E.id?db.recs.find(x=>x.id===E.id):null,base=old?(old.pays||[{d:old.date,a:+old.paid||0}]):[],df=(+E.paid||0)-base.reduce((t,q)=>t+q.a,0);E.pays=base.slice();if(df)E.pays.push({d:old?today():E.date,a:df})}
@@ -485,16 +486,47 @@ function palIn(){
  return `<div class="tcm" dir="rtl" role="group" aria-label="نوع الأسنان">${[['p','دائمي'],['x','مختلط'],['m','لبني']].map(([v,l])=>`<button type="button" class="${m===v?'on':''}" aria-pressed="${m===v}" onclick="tSet('${v}')">${l}</button>`).join('')}</div><div class="tcp" dir="ltr"><div class="tcx"><div class="tch2"><span>UR أيمن</span><span>أيسر UL</span></div>${p?tRow('U',0,x):''}${k?tRow('U',1,x):''}${k?tRow('L',1,x):''}${p?tRow('L',0,x):''}<div class="tch2"><span>LR أيمن</span><span>أيسر LL</span></div></div></div><div class="tcs"><span class="mut">المحدد:</span>${E.teeth.map(id=>`<button type="button" onclick="tg('${esc(id)}')" aria-label="إلغاء تحديد ${esc(id)}"><span dir="ltr">${esc(id)}</span>${isMk(id)?' لبني':''} ✕</button>`).join('')||'<span class="mut">—</span>'}</div>`}
 function pal(){return `<div id="palw">${palIn()}</div>`}
 function palUp(){const e=document.getElementById('palw');if(e)e.innerHTML=palIn()}
-function tg(id){const i=E.teeth.indexOf(id);i<0?E.teeth.push(id):E.teeth.splice(i,1);palUp()}
+function tg(id){const i=E.teeth.indexOf(id);i<0?E.teeth.push(id):E.teeth.splice(i,1);palUp();if(E.type==='rct')rcUp()}
 function drSel(i){
  const o=i<0?E:E.ss[i];
  return `<label>الطبيب المعالج<select onchange="pick(this.value,${i})">${db.docs.map(d=>`<option${o.dr===d?' selected':''}>${esc(d)}</option>`).join('')}<option value="__add">+ إضافة اسم</option></select></label>`+(addFor===i?`<div class="row2"><input id="nd" placeholder="اسم الطبيب"><button class="sm" onclick="addDr(${i})">إضافة</button></div>`:'')}
 function pick(v,i){if(v==='__add'){addFor=i;ed()}else{(i<0?E:E.ss[i]).dr=v;stUp()}}
 function addDr(i){const n=$('#nd').value.trim();if(n){db.docs.push(n);(i<0?E:E.ss[i]).dr=n}addFor=null;save();ed()}
+/* إجراءات جلسة حشوة الجذر الجاهزة: E.rcn = قنوات كل سن وأطوالها، و op داخل كل جلسة = ما تم فيها */
+const RCP=[['car','Caries removal'],['acc','Access opening'],['prp','Canal preparation'],['obt','Obturation with gutta-percha'],['ptc','Pulpotec'],['cmp','Composite']],RCM=[['pct','Pulpectomy'],['cmp','Composite']];
+const RCA=RCP.concat([RCM[0]]),RCX=['MB','MB2','DB','P','D','ML','DL','MM','B','L'];
+const rcHas=z=>!!(z&&z.op&&RCA.some(([k])=>z.op[k]));
+function rcFix(){(E.ss||[]).forEach(z=>{if(rcHas(z))z.op.ok=1})}
+const rcPT=()=>E.teeth.filter(t=>!isMk(t));
+function rcDef(t){const n=+t.slice(-1),u=t[0]==='U';return n<=3||n===5||(n===4&&!u)?['Single']:n===4?['B','P']:u?['MB','DB','P']:['D','MB','ML']}
+function rcCn(t){E.rcn=E.rcn||{};return E.rcn[t]=E.rcn[t]||rcDef(t).map(n=>({n,l:''}))}
+const rcNm=n=>n==='Single'?'Single canal':n;
+function rcList(z){const pt=rcPT(),mk=E.teeth.some(isMk),L=(pt.length||!mk?RCP:[]).slice();if(mk)RCM.forEach(o=>{if(!L.some(q=>q[0]===o[0]))L.push(o)});RCA.forEach(o=>{if(z.op&&z.op[o[0]]&&!L.some(q=>q[0]===o[0]))L.push(o)});return L}
+function rcPr(z,t,n){const o=z.op;o.pr=o.pr||{};o.pr[t]=o.pr[t]||{};return o.pr[t][n]=o.pr[t][n]||{t:'',z:''}}
+function rcSum(z){const o=z.op,H=[],pt=rcPT();RCA.forEach(([k,l])=>{if(!o[k])return;
+ let d='';if(k==='acc')d=pt.map(t=>`<div><b>${t}</b> ${rcCn(t).map(c=>`<span>${rcNm(c.n)} = ${c.l?esc(c.l)+' mm':'—'}</span>`).join('')}</div>`).join('');
+ if(k==='prp'){l+=o.m==='M'?' (Manual)':' (Rotary)';d=pt.map(t=>`<div><b>${t}</b> ${rcCn(t).map(c=>{const q=(o.pr&&o.pr[t]&&o.pr[t][c.n])||{},v=[o.m!=='M'&&q.t?'taper '+esc(q.t):'',q.z?'size '+esc(q.z):''].filter(Boolean).join(' / ');return `<span>${rcNm(c.n)}: ${v||'—'}</span>`}).join('')}</div>`).join('')}
+ H.push(`<div class="rcl"><b>✓ ${l}</b>${d}</div>`)});return H.join('')}
+function rcBox(i){
+ const z=E.ss[i],o=z.op||{};
+ if(o.ok&&rcHas(z))return `<div class="row"><span class="rct">ما تم إجراؤه</span><button type="button" class="sm" onclick="rcEd(${i})">✏️ تعديل</button></div><div class="rcs" dir="ltr">${rcSum(z)}</div>`;
+ const pt=rcPT(),need='<p class="mut" dir="rtl">حدد السن من المخطط أعلاه لتظهر قنواته.</p>';
+ const row=([k,l])=>{const pv=E.ss.findIndex((q,j)=>j<i&&q.op&&q.op[k]);let d='';
+  if(o[k]&&k==='acc')d=pt.map(t=>`<div class="rcc"><b>${t}</b>${rcCn(t).map((c,j)=>`<div class="rci"><span>${rcNm(c.n)} =</span><input type="text" inputmode="decimal" aria-label="${t} ${c.n} length" value="${esc(c.l)}" oninput="rcCn('${t}')[${j}].l=this.value"><small>mm</small>${rcCn(t).length>1?`<button type="button" class="sm g" aria-label="حذف القناة ${c.n}" onclick="rcDel('${t}',${j})">✕</button>`:''}</div>`).join('')}<div class="rca">${t[0]==='U'&&+t.slice(-1)>5&&!rcCn(t).some(c=>c.n==='MB2')?`<button type="button" class="sm" onclick="rcAdd('${t}','MB2')">+ MB2</button>`:''}<select aria-label="إضافة قناة أخرى" onchange="rcAdd('${t}',this.value)"><option value="">+ قناة أخرى</option>${RCX.filter(n=>!rcCn(t).some(c=>c.n===n)).map(n=>`<option>${n}</option>`).join('')}</select></div></div>`).join('')||need;
+  if(o[k]&&k==='prp')d=`<div class="rcm">${[['R','Rotary'],['M','Manual']].map(([v,n])=>`<button type="button" class="${(o.m||'R')===v?'on':''}" aria-pressed="${(o.m||'R')===v}" onclick="E.ss[${i}].op.m='${v}';rcUp()">${n}</button>`).join('')}</div>`+(pt.map(t=>`<div class="rcc"><b>${t}</b>${rcCn(t).map(c=>{const q=rcPr(z,t,c.n),f=(p,n)=>`<small>${n}</small><input type="text" inputmode="decimal" aria-label="${t} ${c.n} ${n}" value="${esc(q[p])}" oninput="rcPr(E.ss[${i}],'${t}','${c.n}').${p}=this.value">`;return `<div class="rci"><span>${rcNm(c.n)}${c.l?` <small>(${esc(c.l)} mm)</small>`:''}</span>${o.m==='M'?'':f('t','Taper')}${f('z','Size')}</div>`}).join('')}${rcCn(t).length>1?`<button type="button" class="sm" dir="rtl" onclick="rcSame(${i},'${t}')">نفس قياس القناة الأولى للكل</button>`:''}</div>`).join('')||need);
+  return `<div class="rcp${o[k]?' on':''}"><button type="button" class="rcb" aria-pressed="${!!o[k]}" onclick="rcT(${i},'${k}')"><i>${o[k]?'✓':''}</i><span>${l}</span>${pv>=0?`<small dir="rtl">تم في الجلسة ${pv+1}</small>`:''}</button>${d}</div>`};
+ return `<span class="rct">ما تم إجراؤه (اختر ثم اضغط تثبيت)</span><div class="rcs" dir="ltr">${rcList(z).map(row).join('')}</div>${rcHas(z)?`<button type="button" class="btn rcok" onclick="rcOk(${i})">✓ تثبيت الإجراء</button>`:''}`}
+function rcUp(){(E.ss||[]).forEach((z,i)=>{const e=$('#rco'+i);if(e)e.innerHTML=rcBox(i)})}
+function rcT(i,k){const z=E.ss[i];z.op=z.op||{};if(z.op[k])delete z.op[k];else z.op[k]=1;rcUp()}
+function rcOk(i){E.ss[i].op.ok=1;rcUp()}
+function rcEd(i){delete E.ss[i].op.ok;rcUp()}
+function rcAdd(t,n){if(!n)return;const L=rcCn(t);if(!L.some(c=>c.n===n)){const j=n==='MB2'?L.findIndex(c=>c.n==='MB')+1:0;L.splice(j||L.length,0,{n,l:''})}rcUp()}
+function rcDel(t,j){rcCn(t).splice(j,1);rcUp()}
+function rcSame(i,t){const L=rcCn(t),a=rcPr(E.ss[i],t,L[0].n);L.slice(1).forEach(c=>Object.assign(rcPr(E.ss[i],t,c.n),a));rcUp()}
 function sess(s,i){
- return `<div class="cd"><div class="row"><b>الجلسة ${['الأولى','الثانية','الثالثة','الرابعة'][i]||(i+1)}</b>${SSV>1?`<button class="sm g" onclick="rmSess(${i})">حذف الجلسة</button>`:''}</div><label>تاريخ الجلسة<input type="date" value="${s.date}" oninput="E.ss[${i}].date=this.value"></label><label>ما تم إجراؤه<textarea rows="3" oninput="E.ss[${i}].note=this.value">${esc(s.note)}</textarea></label><label class="btn s up">+ إضافة صور الأشعة<input type="file" accept="image/*" multiple hidden onchange="addImg(this,${i})"></label><div class="gr">${s.img.map((m,j)=>`<img src="${m}" onclick="rmImg(${i},${j})">`).join('')}</div>${s.img.length?'<p class="mut">اضغط على الصورة لحذفها</p>':''}${drSel(i)}<label>تكلفة هذه الجلسة<input type="text" inputmode="text" placeholder="مثال: 25000 أو 25 ألف" value="${esc(s.sc??'')}" oninput="E.ss[${i}].sc=pm(this.value);mh(this);stUp()"><small class="mut">${s.sc!==''&&s.sc!=null?'= '+money(s.sc)+' د.ع':''}</small></label><div class="two"><label>المبلغ المدفوع (التسديد ${SN[i]||(i+1)})<input type="text" inputmode="text" placeholder="مثال: 25000 أو 25 ألف" value="${esc(s.paid)}" oninput="E.ss[${i}].paid=pm(this.value);mh(this);syR();stUp()"><small class="mut">${s.paid!==''?'= '+money(s.paid)+' د.ع':''}</small></label><label>المبلغ المتبقي<input id="sr${i}" type="text" inputmode="text" placeholder="مثال: 25000 أو 25 ألف" value="${esc(s.rem)}" oninput="E.ss[${i}].rem=pm(this.value);mh(this);stUp()"><small class="mut">${s.rem!==''?'= '+money(s.rem)+' د.ع':''}</small></label></div><a class="sm" id="wss${i}" target="_blank" rel="noopener" href="#">إرسال دفعة الجلسة عبر واتساب</a></div>`}
+ return `<div class="cd"><div class="row"><b>الجلسة ${['الأولى','الثانية','الثالثة','الرابعة'][i]||(i+1)}</b>${SSV>1?`<button class="sm g" onclick="rmSess(${i})">حذف الجلسة</button>`:''}</div><label>تاريخ الجلسة<input type="date" value="${s.date}" oninput="E.ss[${i}].date=this.value"></label><div class="rco" id="rco${i}">${rcBox(i)}</div><label>ملاحظات أخرى عن الجلسة (اختياري)<textarea rows="2" oninput="E.ss[${i}].note=this.value">${esc(s.note)}</textarea></label><label class="btn s up">+ إضافة صور الأشعة<input type="file" accept="image/*" multiple hidden onchange="addImg(this,${i})"></label><div class="gr">${s.img.map((m,j)=>`<img src="${m}" onclick="rmImg(${i},${j})">`).join('')}</div>${s.img.length?'<p class="mut">اضغط على الصورة لحذفها</p>':''}${drSel(i)}<label>تكلفة هذه الجلسة<input type="text" inputmode="text" placeholder="مثال: 25000 أو 25 ألف" value="${esc(s.sc??'')}" oninput="E.ss[${i}].sc=pm(this.value);mh(this);stUp()"><small class="mut">${s.sc!==''&&s.sc!=null?'= '+money(s.sc)+' د.ع':''}</small></label><div class="two"><label>المبلغ المدفوع (التسديد ${SN[i]||(i+1)})<input type="text" inputmode="text" placeholder="مثال: 25000 أو 25 ألف" value="${esc(s.paid)}" oninput="E.ss[${i}].paid=pm(this.value);mh(this);syR();stUp()"><small class="mut">${s.paid!==''?'= '+money(s.paid)+' د.ع':''}</small></label><label>المبلغ المتبقي<input id="sr${i}" type="text" inputmode="text" placeholder="مثال: 25000 أو 25 ألف" value="${esc(s.rem)}" oninput="E.ss[${i}].rem=pm(this.value);mh(this);stUp()"><small class="mut">${s.rem!==''?'= '+money(s.rem)+' د.ع':''}</small></label></div><a class="sm" id="wss${i}" target="_blank" rel="noopener" href="#">إرسال دفعة الجلسة عبر واتساب</a></div>`}
 function rmSess(i){ask('حذف هذه الجلسة مع صورها ومبلغها؟',()=>{E.ss.splice(i,1);SSV=Math.max(1,SSV-1);syR();ed()})}
-function addSess(){if(SSV<E.ss.length){const l=E.ss[SSV-1],z=E.ss[SSV];if(!ssUsed(z)&&l){z.dr=l.dr;z.date=today();if(z.rem===''||z.rem==null)z.rem=l.rem||''}SSV++;ed();return}const l=E.ss[E.ss.length-1];SSV=E.ss.length+1;E.ss.push({date:today(),note:'',img:[],dr:l?l.dr:db.docs[0],paid:'',rem:l?l.rem:'',sc:''});ed()}
+function addSess(){rcFix();if(SSV<E.ss.length){const l=E.ss[SSV-1],z=E.ss[SSV];if(!ssUsed(z)&&l){z.dr=l.dr;z.date=today();if(z.rem===''||z.rem==null)z.rem=l.rem||''}SSV++;ed();return}const l=E.ss[E.ss.length-1];SSV=E.ss.length+1;E.ss.push({date:today(),note:'',img:[],dr:l?l.dr:db.docs[0],paid:'',rem:l?l.rem:'',sc:''});ed()}
 function addImg(inp,i){[...inp.files].forEach(f=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);E.ss[i].img.push(c.toDataURL('image/jpeg',.6));ed()};im.src=rd.result};rd.readAsDataURL(f)})}
 function rmImg(i,j){E.ss[i].img.splice(j,1);ed()}
 function sy(w){
@@ -544,7 +576,7 @@ function addPic(inp,k){[...inp.files].forEach(f=>{const rd=new FileReader();rd.o
 function rmPic(k,j){E.pic[k].splice(j,1);ed()}
 function rmCI(k,j){E.img[k].splice(j,1);ed()}
 let stOpen=false,SSV=1;
-const ssUsed=z=>!!(z.note||(z.img&&z.img.length)||(z.paid!==''&&z.paid!=null)||(z.sc!==''&&z.sc!=null));
+const ssUsed=z=>!!(z.note||rcHas(z)||(z.img&&z.img.length)||(z.paid!==''&&z.paid!=null)||(z.sc!==''&&z.sc!=null));
 function ssVis(){let l=0;E.ss.forEach((z,i)=>{if(ssUsed(z))l=i+1});SSV=Math.min(E.ss.length,Math.max(SSV,l,1));return SSV}
 const SN=['الأول','الثاني','الثالث','الرابع'];
 function stpBox(){
@@ -628,13 +660,13 @@ function dueOf(x){
  const d=debt(x);if(d<=0)return 0;if(x.stp)return d;
  const pd=paid(x);let ea=null;
  if(x.type==='rct'){
-  const ss=x.ss||[],dn=ss.filter(z=>z.note||(z.img&&z.img.length)||(+z.paid>0)),c=+x.cost||0;
+  const ss=x.ss||[],dn=ss.filter(z=>z.note||rcHas(z)||(z.img&&z.img.length)||(+z.paid>0)),c=+x.cost||0;
   if(ss.some(z=>z.sc!==''&&z.sc!=null))ea=dn.reduce((t,z)=>t+(+z.sc||0),0);
   else if(c>0&&ss.length)ea=c*dn.length/ss.length;
  }else if((x.type==='imp'||x.type==='ortho')&&x.done!==''&&x.done!=null)ea=+x.done||0;
  return ea==null?d:Math.min(d,Math.max(0,ea-pd));
 }
-function workDate(x){let d=x.date||'';if(x.type==='rct')(x.ss||[]).forEach(z=>{if((z.note||(+z.paid>0))&&z.date&&z.date>d)d=z.date});return d}
+function workDate(x){let d=x.date||'';if(x.type==='rct')(x.ss||[]).forEach(z=>{if((z.note||rcHas(z)||(+z.paid>0))&&z.date&&z.date>d)d=z.date});return d}
 function caseDoc(x){let d=x.dr;if(x.type==='rct')(x.ss||[]).forEach(z=>{if(z.rem!=='')d=z.dr});return d}
 function vDebt(){
  const O=db.docs.slice(1),A=[];FS.debt=FS.debt||{all:1};const s=FS.debt;
@@ -1279,7 +1311,7 @@ const okM=d=>/^\d{4}-\d\d/.test(d||'');
 function vMs(x){
  const S=new Set(),a=d=>{if(okM(d))S.add(d.slice(0,7))};
  if(x.type!=='old'){a(x.date);(x.pays||[]).forEach(q=>+q.a&&a(q.d));
-  if(x.type==='rct')(x.ss||[]).forEach(z=>{if(z.note||(z.img&&z.img.length)||+z.paid>0)a(z.date)});
+  if(x.type==='rct')(x.ss||[]).forEach(z=>{if(z.note||rcHas(z)||(z.img&&z.img.length)||+z.paid>0)a(z.date)});
   if(x.type==='clean')(x.cs||[]).forEach(z=>a(z.d));if(x.type==='cosm')(x.cx||[]).forEach(z=>a(z.d))}
  (x.st||[]).forEach(q=>+q.a&&a(q.d));
  if(!S.size&&x.type!=='old')S.add('0000-00');
