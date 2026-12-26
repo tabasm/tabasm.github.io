@@ -45,6 +45,7 @@ h2{margin:6px 0;font-size:20px}h3{margin:0 0 8px;font-size:18px}
 .sm{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;font:600 13px inherit;font-family:inherit}
 .sm.g{color:var(--acc)}
 .rco{margin:10px 0}.rct{font-size:14px;color:var(--mut,#5b7078)}.rcs{text-align:left;margin:6px 0}.rcp{border:1px solid var(--line);border-radius:10px;margin:6px 0;overflow:hidden}.rcp.on{border-color:var(--pri)}.rcb{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.rcb i{flex:none;width:22px;height:22px;border:1.5px solid var(--pri);border-radius:6px;font-style:normal;line-height:19px;text-align:center}.rcp.on .rcb{font-weight:700}.rcp.on .rcb i{background:var(--pri);color:#fff}.rcb small{margin-left:auto;font-weight:400;opacity:.7}.rcc{padding:4px 12px 10px}.rci{display:flex;align-items:center;gap:6px;margin:6px 0}.rci>span{min-width:52px;font-weight:600}.rci input{width:72px!important;margin:0!important;padding:8px!important;text-align:center;direction:ltr}.rca{display:flex;gap:8px;align-items:center;margin-top:6px}.rca select{width:auto!important;margin:0!important;padding:6px 10px!important}.rcm{display:flex;gap:8px;padding:2px 12px 6px}.rcm button{flex:1;min-height:40px;border:1px solid var(--pri);border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}.rcm button.on{background:var(--pri);color:#fff}.rcl{border-left:3px solid var(--pri);padding:3px 10px;margin:8px 0}.rcl div{margin-top:3px}.rcl span{display:inline-block;margin:0 10px 0 4px}.rcok{width:100%}
+.ipa{display:block;width:100%;margin:8px 0}.ipm{padding:4px 0 8px}
 .ptc{display:inline-block;background:var(--bg,#f2f6f7);border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:12px;margin:1px;white-space:nowrap}.ptg{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ptg .btn{padding:8px 12px;font-size:14px}.ptsg{display:block;width:100%;text-align:right;margin:4px 0;padding:8px 10px}#psg{margin:-4px 0 8px}.gg.ptgg{grid-template-columns:repeat(3,1fr);gap:6px}.ptgg .sc{padding:8px}.ptgg .sc b{font-size:17px}
 input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:4px}
 label{display:block;margin:10px 0;font-size:14px;color:var(--mut)}
@@ -315,7 +316,7 @@ const remCell=(u,t)=>`<td><b class="${u>0?'dg':''}">${money(u)}</b>${t>0?`<br><s
 function debt0(x){let d;if(x.type==='rct'){d=0;x.ss.forEach(s=>{if(s.rem!=='')d=+s.rem||0})}else d=+x.rem||0;return Math.max(0,d-stSum(x)-(+x.disc||0))}
 const hist=x=>HX.filter(([k])=>x.h[k]).map(a=>a[1]).concat(x.hx?[x.hx]:[]).join('، ')||'—';
 function det0(x){const T=(x.teeth||[]).join(' '),m=n=>n===''||n==null?'—':money(n);
- return esc({ext:`${x.kind} ${T}`,comp:`${T}`,rct:`${T} ${x.diag||''} (جلسات: ${(x.ss||[]).filter(s=>s.note||rcHas(s)||s.img.length).length}/${(x.ss||[]).length})`,imp:`${T} ${x.company||''} | تكلفة الطبيب ${m(x.costDr)} | على المريض ${m(x.costPt)}`,ortho:`تكلفة الطبيب ${m(x.costDr)} | على المريض ${m(x.costPt)}`,crown:`${T} ${x.ptype||''} | مختبر: ${x.lab||'—'} | تكلفة الطبيب ${m(x.costDr)}${x.labCost?` | المختبر: مدفوع ${money(lpOf(x))} ومتبقي ${money(lrOf(x))}`:''}`,clean:`${x.ctype==='تبييض'?(x.wm||'تبييض'):(x.ctype||'تنظيف')} | جلسات: ${(x.cs||[]).length}`,old:[x.ot,x.oc?'التكلفة السابقة '+money(x.oc):'',x.op?'المدفوع سابقاً '+money(x.op):'',x.note].filter(Boolean).join(' | ')||'—'}[x.type])}
+ return esc({ext:`${x.kind} ${T}`,comp:`${T}`,rct:`${T} ${x.diag||''} (جلسات: ${(x.ss||[]).filter(s=>s.note||rcHas(s)||s.img.length).length}/${(x.ss||[]).length})`,imp:`${T} | ${ipL(x).map(q=>q.s+(q.n?': '+q.n:'')).join('، ')} | تكلفة الطبيب ${m(x.costDr||ltOf(x)||'')} | على المريض ${m(x.costPt)}`,ortho:`تكلفة الطبيب ${m(x.costDr)} | على المريض ${m(x.costPt)}`,crown:`${T} ${x.ptype||''} | مختبر: ${x.lab||'—'} | تكلفة الطبيب ${m(x.costDr)}${x.labCost?` | المختبر: مدفوع ${money(lpOf(x))} ومتبقي ${money(lrOf(x))}`:''}`,clean:`${x.ctype==='تبييض'?(x.wm||'تبييض'):(x.ctype||'تنظيف')} | جلسات: ${(x.cs||[]).length}`,old:[x.ot,x.oc?'التكلفة السابقة '+money(x.oc):'',x.op?'المدفوع سابقاً '+money(x.op):'',x.note].filter(Boolean).join(' | ')||'—'}[x.type])}
 /* القوائم */
 function tdr(x){let d=x.dr||'';if(x.type==='rct')(x.ss||[]).forEach(z=>{if(z.dr)d=z.dr});return d||'—'}
 function dl(id){ask('حذف المريض؟',()=>{db.recs=db.recs.filter(x=>x.id!==id);save();r()})}
@@ -543,20 +544,67 @@ function syR(){
 const lpOf=x=>(x.lp||[]).reduce((t,p)=>t+(+p.a||0),0);
 const lrOf=x=>Math.max(0,(+x.labCost||0)-lpOf(x));
 const isCo=t=>t==='imp'||t==='ortho',isLb=t=>t==='crown'||t==='imp'||t==='ortho';
+const wlabL=()=>isCo(E.type)?'للشركة':'للمختبر';
 const wlab=()=>isCo(E.type)?'الشركة':'المختبر';
 const labTxt=p=>'السلام عليكم'+(isCo(E.type)?(E.company?'، '+(/^\s*شركة/.test(E.company)?'':'شركة ')+E.company.trim():''):(E.lab?'، '+(/^\s*مختبر/.test(E.lab)?'':'مختبر ')+E.lab.trim():''))+'. نود إعلامكم بتسديد مبلغ '+money(p.a)+' دينار عراقي'+(p.d?' بتاريخ '+p.d:'')+' عن حالة المريض '+E.name+' - '+svc(E)+'.'+(lrOf(E)>0?' المبلغ المتبقي لكم: '+money(lrOf(E))+' دينار.':' وبذلك تم تسديد كامل المبلغ المستحق لكم.')+' شكراً لكم على جهودكم وتعاونكم الطيب، '+cfg().cn+'.';
+/* جهات الزراعة الثلاث: gd = مختبر الدليل الجراحي، c = شركة الزرعات (الحقول القديمة نفسها)، pr = مختبر التركيبات */
+const IP=[['gd','مختبر الدليل الجراحي','الدليل الجراحي','مختبر','للمختبر','المختبر'],['c','شركة الزرعات','الزرعات','شركة','للشركة','الشركة'],['pr','مختبر التركيبات (البروس)','التركيبات','مختبر','للمختبر','المختبر']];
+const IPM={n:'company',ph:'labPhone',c:'labCost',lp:'lp',rn:'cRn',rp:'cRp',to:'cTo'};
+const ipO=(x,k)=>k==='c'?(x.con===false?null:x):x[k]||null,ipK=(k,f)=>k==='c'?IPM[f]:f;
+const ipG=(x,k,f)=>{const o=ipO(x,k),v=o&&o[ipK(k,f)];return v==null?(f==='lp'?[]:''):v};
+function ipS(k,f,v){const o=ipO(E,k);if(o)o[ipK(k,f)]=v}
+const ipPd=(x,k)=>ipG(x,k,'lp').reduce((t,p)=>t+(+p.a||0),0);
+/* كل الجهات التي لها حساب في الحالة، لأي قسم */
+function ipL(x){
+ if(x.type==='imp')return IP.filter(([k])=>k!=='c'?ipO(x,k):ipO(x,k)&&(x.company||+x.labCost>0)).map(([k,,s,t])=>({k:t,s,n:String(ipG(x,k,'n')).trim(),c:+ipG(x,k,'c')||0,p:ipPd(x,k)}));
+ if(!isLb(x.type))return [];const cr=x.type==='crown';
+ return [{k:cr?'مختبر':'شركة',s:'',n:String((cr?x.lab:x.company)||'').trim(),c:+x.labCost||0,p:lpOf(x)}]}
+const ltOf=x=>ipL(x).reduce((t,q)=>t+q.c,0);
+const ipRep=(x,k)=>ipG(x,k,'to')==='r',ipTel=(x,k)=>String(ipG(x,k,ipRep(x,k)?'rp':'ph')).trim();
+const ipNm=(k,t)=>{const n=String(ipG(E,k,'n')).trim();return n?(n.startsWith(t)?'':t+' ')+n:''};
+function ipHi(k,t){const a=ipNm(k,t),r=ipRep(E,k)?String(ipG(E,k,'rn')).trim():'';return 'السلام عليكم'+(r?' أستاذ '+r:'')+(a?(r?' - ':'، ')+a:'')}
+function ipTxt(k,p){const q=IP.find(z=>z[0]===k),m=Math.max(0,(+ipG(E,k,'c')||0)-ipPd(E,k));
+ return ipHi(k,q[3])+'. نود إعلامكم بتسديد مبلغ '+money(p.a)+' دينار عراقي'+(p.d?' بتاريخ '+p.d:'')+' عن '+q[2]+' لحالة المريض '+E.name+'.'+(m>0?' المبلغ المتبقي لكم: '+money(m)+' دينار.':+ipG(E,k,'c')>0?' وبذلك تم تسديد كامل المبلغ المستحق لكم.':'')+' شكراً لكم على جهودكم وتعاونكم الطيب، '+cfg().cn+'.'}
+/* دليل الجهات: يجلب أرقام الجهة ومندوبها من آخر حالة سُجلت لها */
+function ipDir(k){const M=new Map();db.recs.forEach(x=>{const add=o=>{const n=String(o.n||'').trim();if(!n)return;const g=M.get(n)||{n};['ph','rn','rp','to'].forEach(f=>{if(o[f])g[f]=o[f]});M.set(n,g)};
+ if(x.type==='imp')(k==='c'?['c']:['gd','pr']).forEach(j=>{if(ipO(x,j))add({n:ipG(x,j,'n'),ph:ipG(x,j,'ph'),rn:ipG(x,j,'rn'),rp:ipG(x,j,'rp'),to:ipG(x,j,'to')})});
+ else if(k!=='c'&&x.type==='crown')add({n:x.lab,ph:x.labPhone});else if(k==='c'&&x.type==='ortho')add({n:x.company,ph:x.labPhone})});return M}
+function ipPick(k){const g=ipDir(k).get(String(ipG(E,k,'n')).trim());if(!g||ipG(E,k,'ph')||ipG(E,k,'rp'))return;['ph','rn','rp','to'].forEach(f=>{if(g[f])ipS(k,f,g[f])});if(g.ph||g.rp){ed();toast('تم جلب أرقام '+g.n)}}
+function ipOn(k){if(k==='c')E.con=true;else E[k]={n:'',ph:'',rn:'',rp:'',to:'',c:'',lp:[]};ed()}
+function ipOff(k){const go=()=>{if(k==='c'){E.con=false;Object.assign(E,{company:'',labPhone:'',labCost:'',lp:[],cRn:'',cRp:'',cTo:''})}else delete E[k];ed()};
+ if(ipG(E,k,'n')||ipG(E,k,'c')||ipG(E,k,'lp').length)ask('إزالة '+IP.find(z=>z[0]===k)[1]+' من هذه الحالة مع تكلفته ودفعاته؟',go);else go()}
+function ipBox(){
+ const ph='inputmode="text" autocomplete="off" placeholder="مثال: 25000 أو 25 ألف"',mny=(l,v,on)=>`<label>${l}<input type="text" ${ph} value="${esc(v)}" oninput="${on};mh(this);labUp()"><small class="mut">${v!==''&&v!=null?'= '+money(v)+' د.ع':''}</small></label>`;
+ return `<b>الجهات التي تعاملنا معها في هذه الحالة</b><p class="mut">فعّل ما استخدمته فقط. لكل جهة رقمها وتكلفتها ودفعاتها.</p>`+IP.map(([k,l,,t,lt,at])=>{
+  if(!ipO(E,k))return `<button type="button" class="btn s ipa" onclick="ipOn('${k}')">+ ${l}</button>`;
+  const g=f=>ipG(E,k,f),r=ipRep(E,k),tx=(lb,f,ty)=>`<label>${lb}<input type="${ty||'text'}" value="${esc(g(f))}" oninput="ipS('${k}','${f}',this.value);labUp()"></label>`;
+  return `<div class="cd"><div class="row"><b>${l}</b><button type="button" class="sm g" onclick="ipOff('${k}')">إزالة</button></div><label>اسم ${at}<input list="ipd_${k}" autocomplete="off" value="${esc(g('n'))}" oninput="ipS('${k}','n',this.value);labUp()" onchange="ipPick('${k}')"></label><datalist id="ipd_${k}">${[...ipDir(k).keys()].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+<span class="rct">التواصل مع</span><div class="rcm ipm">${[['',at+' مباشرة'],['r','المندوب']].map(([v,n])=>`<button type="button" class="${(r?'r':'')===v?'on':''}" aria-pressed="${(r?'r':'')===v}" onclick="ipS('${k}','to','${v}');ed()">${n}</button>`).join('')}</div>
+${r?`<div class="two">${tx('اسم المندوب','rn')}${tx('رقم المندوب (واتساب)','rp','tel')}</div>`:tx('رقم '+at+' (واتساب)','ph','tel')}<a class="sm" id="ipw_${k}" target="_blank" rel="noopener" href="#">مراسلة ${r?'المندوب':at} واتساب</a>
+${mny('التكلفة على العيادة',g('c'),`ipS('${k}','c',pm(this.value))`)}`
++g('lp').map((p,i)=>`<div class="two">${mny('الدفعة '+(i+1)+' '+lt,p.a,`ipG(E,'${k}','lp')[${i}].a=pm(this.value)`)}<label>التاريخ<input type="date" value="${esc(p.d)}" oninput="ipG(E,'${k}','lp')[${i}].d=this.value;labUp()"></label></div><div class="row2"><a class="sm" id="ipp_${k}${i}" target="_blank" rel="noopener" href="#">إرسال الدفعة واتساب</a><button type="button" class="sm g" onclick="ipG(E,'${k}','lp').splice(${i},1);ed()">حذف الدفعة ${i+1}</button></div>`).join('')
++`<div class="row2"><button type="button" class="sm" onclick="ipPay('${k}')">+ دفعة ${lt}</button></div><p>المدفوع: <b id="ipd1_${k}"></b> | المتبقي ${lt}: <b id="ipd2_${k}"></b></p><p class="mut" id="ipn_${k}"></p></div>`}).join('')+`<div class="cd"><p>مجموع تكلفة الجهات: <b id="ipt1"></b><br>المدفوع لها: <b id="ipt2"></b> | المتبقي لها: <b id="ipt3"></b></p><p class="mut" id="cnet"></p></div>`}
+function ipPay(k){const o=ipO(E,k),f=ipK(k,'lp');(o[f]=o[f]||[]).push({a:'',d:today()});ed()}
+function ipUp(){
+ const L=(id,ok,h)=>{const e=$('#'+id);if(e){e.href=ok?h():'#';e.style.opacity=ok?1:.45;e.style.pointerEvents=ok?'auto':'none'}},T=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v};let c=0,p=0,rm=0;
+ IP.forEach(([k,,s,t])=>{if(!ipO(E,k))return;const tel=ipTel(E,k),a=+ipG(E,k,'c')||0,b=ipPd(E,k),m=Math.max(0,a-b);c+=a;p+=b;rm+=m;T('ipd1_'+k,money(b));T('ipd2_'+k,money(m));
+  L('ipw_'+k,!!tel,()=>waLink(tel,ipHi(k,t)+'. معكم '+cfg().cn+(E.name?' بخصوص '+s+' لحالة المريض '+E.name:'')+'.'));
+  ipG(E,k,'lp').forEach((q,i)=>L('ipp_'+k+i,!!tel&&+q.a>0,()=>waLink(tel,ipTxt(k,q))));
+  T('ipn_'+k,tel?'':'أضف رقم '+(ipRep(E,k)?'المندوب':t==='شركة'?'الشركة':'المختبر')+' لتفعيل أزرار الواتساب')});
+ T('ipt1',money(c));T('ipt2',money(p));T('ipt3',money(rm))}
 function labBox(){
  const ph='placeholder="مثال: 25000 أو 25 ألف"';
  return `<div class="cd"><b>حساب ${wlab()}</b><label>رقم ${wlab()} (واتساب)<input type="tel" value="${esc(E.labPhone)}" oninput="E.labPhone=this.value;labUp()"></label><label>تكلفة ${wlab()}<input type="text" ${ph} value="${esc(E.labCost)}" oninput="E.labCost=pm(this.value);mh(this);labUp()"><small class="mut">${E.labCost!==''?'= '+money(E.labCost)+' د.ع':''}</small></label>`
- +E.lp.map((p,i)=>`<div class="two"><label>الدفعة ${i+1} لـ${wlab()}<input type="text" ${ph} value="${esc(p.a)}" oninput="E.lp[${i}].a=pm(this.value);mh(this);labUp()"><small class="mut">${p.a!==''?'= '+money(p.a)+' د.ع':''}</small></label><label>التاريخ<input type="date" value="${esc(p.d)}" oninput="E.lp[${i}].d=this.value;labUp()"></label></div><div class="row2"><a class="sm" id="wl${i}" target="_blank" rel="noopener" href="#">إرسال لـ${wlab()} عبر واتساب</a><button class="sm g" onclick="E.lp.splice(${i},1);ed()">حذف الدفعة ${i+1}</button></div>`).join('')
- +`<div class="row2"><button class="sm" onclick="E.lp.push({a:'',d:today()});ed()">+ دفعة لـ${wlab()}</button></div><p>المدفوع لـ${wlab()}: <b id="lpd"></b> | المتبقي لـ${wlab()}: <b id="lrm"></b></p><p class="mut" id="lwn"></p><p class="mut" id="cnet"></p></div>`;
+ +E.lp.map((p,i)=>`<div class="two"><label>الدفعة ${i+1} ${wlabL()}<input type="text" ${ph} value="${esc(p.a)}" oninput="E.lp[${i}].a=pm(this.value);mh(this);labUp()"><small class="mut">${p.a!==''?'= '+money(p.a)+' د.ع':''}</small></label><label>التاريخ<input type="date" value="${esc(p.d)}" oninput="E.lp[${i}].d=this.value;labUp()"></label></div><div class="row2"><a class="sm" id="wl${i}" target="_blank" rel="noopener" href="#">إرسال ${wlabL()} عبر واتساب</a><button class="sm g" onclick="E.lp.splice(${i},1);ed()">حذف الدفعة ${i+1}</button></div>`).join('')
+ +`<div class="row2"><button class="sm" onclick="E.lp.push({a:'',d:today()});ed()">+ دفعة ${wlabL()}</button></div><p>المدفوع ${wlabL()}: <b id="lpd"></b> | المتبقي ${wlabL()}: <b id="lrm"></b></p><p class="mut" id="lwn"></p><p class="mut" id="cnet"></p></div>`;
 }
 function labUp(){
+ if(E.type==='imp')ipUp();
  const a=$('#lpd'),b=$('#lrm');if(a)a.textContent=money(lpOf(E));if(b)b.textContent=money(lrOf(E));
  (E.lp||[]).forEach((p,i)=>{const e=$('#wl'+i);if(!e)return;const ok=!!E.labPhone&&(+p.a)>0;e.href=ok?waLink(E.labPhone,labTxt(p)):'#';e.style.opacity=ok?1:.45;e.style.pointerEvents=ok?'auto':'none'});
  const w=$('#lwn');if(w)w.textContent=(E.lp&&E.lp.length&&!E.labPhone)?'أضف رقم '+wlab()+' لتفعيل أزرار الواتساب':'';
- const C=(+(isCo(E.type)?E.costPt:E.cost)||0)-(+E.disc||0),Lc=+E.labCost||0,rt=C>0&&Lc>0?Math.max(0,(C-Lc)/C):1;
- const nt=$('#cnet');if(nt)nt.textContent=C>0?'تكلفة المريض بعد التخفيض '+money(C)+' − تكلفة '+wlab()+' '+money(Lc)+' = الصافي '+money(Math.max(0,C-Lc))+' (يُوزَّع على الأطراف بحسب المدفوع)':'';
+ const C=(+(isCo(E.type)?E.costPt:E.cost)||0)-(+E.disc||0),Lc=ltOf(E),rt=C>0&&Lc>0?Math.max(0,(C-Lc)/C):1;
+ const nt=$('#cnet');if(nt)nt.textContent=C>0?'تكلفة المريض بعد التخفيض '+money(C)+' − تكلفة '+(E.type==='imp'?'الجهات':wlab())+' '+money(Lc)+' = الصافي '+money(Math.max(0,C-Lc))+' (يُوزَّع على الأطراف بحسب المدفوع)':'';
 }
 const IC=[['xb','أشعة قبل'],['xa','أشعة بعد'],['pb','صورة النتيجة قبل'],['pa','صورة النتيجة بعد']];
 function cleanTop(){
@@ -645,7 +693,7 @@ function ed(){
  if(t!=='old'&&t!=='ortho'&&t!=='clean'&&(!isCS(t)||csOf(t).th))h+=`<b>${{ext:'السن المراد قلعه',comp:'السن المعالج بحشوة ضوئية',rct:'السن المراد له حشوة جذر',imp:'الأسنان المراد تعويضها بالزرعات',crown:'الأسنان المراد تغليفها أو المشمولة بالجسر'}[t]||'الأسنان المعالجة'}</b>`+pal();
  if(t==='rct')h+=inp('تكلفة العلاج الإجمالية','cost','m','','syR();stUp()')+inp('التخفيض (اختياري)','disc','m','dc0','stUp()')+'<p class="mut" id="scs"></p>'+E.ss.slice(0,ssVis()).map(sess).join('')+`<button class="btn s" onclick="addSess()">+ إضافة جلسة (الجلسة ${['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة'][SSV]||(SSV+1)})</button>`;
  else if(t!=='old'){
-  if(isCo(t))h+=inp('اسم الشركة التي تم العمل معها','company','','','labUp()')+labBox();if(t==='crown')h+=inp('اسم المختبر الذي تم العمل عنده','lab','','','labUp()')+labBox();
+  if(t==='ortho')h+=inp('اسم الشركة التي تم العمل معها','company','','','labUp()')+labBox();if(t==='imp')h+=ipBox();if(t==='crown')h+=inp('اسم المختبر الذي تم العمل عنده','lab','','','labUp()')+labBox();
   const ck=t==='imp'||t==='ortho'?'costPt':'cost';if(t==='imp'||t==='ortho'||t==='crown')h+=inp('تكلفة العلاج على الطبيب','costDr','m');
   h+=drSel(-1);
   if(t==='imp'||t==='ortho')h+=inp('تكلفة العمل المنجز حتى الآن (اختياري، لحساب الدين)','done','m')+'<p class="mut">إن تركتها فارغة يُعدّ كامل المتبقي ديناً. وإن كتبتها فالدين = المنجز − المدفوع.</p>';
@@ -693,10 +741,10 @@ const svcOf=x=>svc(x);
 function vCDebt(){
  const G={},C=[],BM=[];FS.cdebt=FS.cdebt||{all:1};const fs=FS.cdebt;
  db.recs.forEach(x=>{
-  if(!isLb(x.type)||!(+x.labCost>0))return;const wm=[okM(workDate(x))?workDate(x).slice(0,7):'0000-00'];if(+x.labCost-lpOf(x)>0)BM.push(wm);if(!fIn(wm,fs))return;
-  const k=x.type==='crown'?'مختبر':'شركة',n=((x.type==='crown'?x.lab:x.company)||'غير محدد').trim()||'غير محدد',c=+x.labCost,p=lpOf(x),r=Math.max(0,c-p);
+  if(!isLb(x.type))return;const PL=ipL(x).filter(q=>q.c>0);if(!PL.length)return;const wm=[okM(workDate(x))?workDate(x).slice(0,7):'0000-00'];if(PL.some(q=>q.c>q.p))BM.push(wm);if(!fIn(wm,fs))return;
+  PL.forEach(q=>{const k=q.k,n=q.n||'غير محدد',c=q.c,p=q.p,r=Math.max(0,c-p),s=q.s;
   const g=G[k+'|'+n]=G[k+'|'+n]||{k,n,c:0,p:0,r:0,cs:0};g.c+=c;g.p+=p;g.r+=r;g.cs++;
-  if(r>0)C.push({x,k,n,c,p,r});
+  if(r>0)C.push({x,k,n,c,p,r,s})});
  });
  const a=Object.values(G).filter(g=>g.r>0).sort((p,q)=>q.r-p.r);
  const T=a.reduce((t,g)=>t+g.r,0),TL2=a.filter(g=>g.k==='مختبر').reduce((t,g)=>t+g.r,0),TC=T-TL2;
@@ -706,7 +754,7 @@ ${fBar('cdebt',BM,{all:['كل الديون المفتوحة',BM.length]})}
 <h3 style="margin-top:14px">${fs.all?'كل الديون المفتوحة':'📁 '+fLb(fs)}</h3>
 <div class="sg">${card('إجمالي المتبقي للجميع',T,'t')}${card('المتبقي للمختبرات',TL2)}${card('المتبقي للشركات',TC)}</div>
 <div class="tw"><table><thead><tr><th>الجهة</th><th>النوع</th><th>الحالات</th><th>التكلفة</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>${a.map(g=>`<tr><td><b>${esc(g.n)}</b></td><td>${g.k}</td><td>${g.cs}</td><td>${mr(g.c)}</td><td>${mr(g.p)}</td><td class="dg">${mr(g.r)}</td></tr>`).join('')||'<tr><td colspan="6" class="em">لا توجد مبالغ متبقية للمختبرات أو الشركات.</td></tr>'}${a.length?`<tr class="tot"><td colspan="3">الإجمالي</td><td>${mr(a.reduce((t,g)=>t+g.c,0))}</td><td>${mr(a.reduce((t,g)=>t+g.p,0))}</td><td>${mr(T)}</td></tr>`:''}</tbody></table></div>
-<h4>تفصيل الحالات</h4><div class="tw"><table><thead><tr><th>المريض</th><th>الجهة</th><th>القسم</th><th>التكلفة</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>${C.map(e=>`<tr><td>${esc(e.x.name)}</td><td>${e.k} ${esc(e.n)}</td><td>${TL[e.x.type].replace('مرضى ','')}</td><td>${mr(e.c)}</td><td>${mr(e.p)}</td><td class="dg">${mr(e.r)}</td></tr>`).join('')||'<tr><td colspan="6" class="em">—</td></tr>'}</tbody></table></div>`}
+<h4>تفصيل الحالات</h4><div class="tw"><table><thead><tr><th>المريض</th><th>الجهة</th><th>القسم</th><th>التكلفة</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>${C.map(e=>`<tr><td>${esc(e.x.name)}</td><td>${e.n.startsWith(e.k)?'':e.k+' '}${esc(e.n)}</td><td>${TL[e.x.type].replace('مرضى ','')}${e.x.type==='imp'?' - '+e.s:''}</td><td>${mr(e.c)}</td><td>${mr(e.p)}</td><td class="dg">${mr(e.r)}</td></tr>`).join('')||'<tr><td colspan="6" class="em">—</td></tr>'}</tbody></table></div>`}
 /* المصاريف */
 const xpOf=m=>db.exp.filter(e=>(e.d||'').slice(0,7)===m).sort((a,b)=>b.d.localeCompare(a.d));
 function xpT(m){const l=xpOf(m);return `<div class="tw"><table><thead><tr><th>التاريخ</th><th>المصروف</th><th>السعر</th><th></th></tr></thead><tbody>${l.map(e=>`<tr><td>${e.d}</td><td>${esc(e.n)}</td><td>${money(e.a)}</td><td><button class="sm" onclick="xpBox('','${e.id}')">تعديل</button> <button class="sm g" onclick="delx('${e.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="em">لا مصاريف في هذا الشهر.</td></tr>'}${l.length?`<tr class="tot"><td colspan="2">المجموع</td><td>${money(sum(l,'a'))}</td><td></td></tr>`:''}</tbody></table></div>`}
@@ -732,7 +780,7 @@ function delx(id){ask('حذف المصروف؟',()=>{db.exp=db.exp.filter(x=>x.i
 const own=()=>db.docs[0];
 const cfg=()=>Object.assign({cn:'عيادة تبسم',full:'عيادة تبسم لطب وتجميل الأسنان',dl:'د. أنس المهداوي | د. غزوان فلاح',ph:'07769614910',tg:'07729628745'},db.cfg||{});
 const rate=d=>db.rt&&db.rt[d]!=null?+db.rt[d]:30;
-function nr(x){if(!isLb(x.type))return 1;const C=(+(isCo(x.type)?x.costPt:x.cost)||0)-(+x.disc||0),L=+x.labCost||0;return C>0&&L>0?Math.max(0,(C-L)/C):1}
+function nr(x){if(!isLb(x.type))return 1;const C=(+(isCo(x.type)?x.costPt:x.cost)||0)-(+x.disc||0),L=ltOf(x);return C>0&&L>0?Math.max(0,(C-L)/C):1}
 function split(a,d){
  const inv=a*(db.inv??50)/100;
  if(!d||d===own())return{inv,a:a-inv,o:0};
