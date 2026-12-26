@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عيادة تَبسم">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-version" content="2026.12.27-1">
+<meta name="app-version" content="2026.12.27-2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عيادة تَبسم</title>
 <meta name="theme-color" content="#0E6B73">
@@ -496,8 +496,6 @@ function addDr(i){const n=$('#nd').value.trim();if(n){db.docs.push(n);(i<0?E:E.s
 /* إجراءات جلسة حشوة الجذر الجاهزة: E.rcn = قنوات كل سن وأطوالها، و op داخل كل جلسة = ما تم فيها */
 const RCP=[['car','Caries removal'],['acc','Access opening'],['prp','Canal preparation'],['obt','Obturation with gutta-percha'],['ptc','Pulpotec'],['cmp','Composite']],RCM=[['pct','Pulpectomy'],['cmp','Composite']];
 const RCA=RCP.concat([RCM[0]]),RCX=['MB','MB2','DB','P','D','ML','DL','MM','B','L'];
-/* العلاج مكتمل إذا سُجّل الحشو النهائي أو Pulpotec أو Pulpectomy في أي جلسة: عندها كل المتبقي دين */
-const rcDone=x=>x.type==='rct'&&(x.ss||[]).some(z=>z.op&&(z.op.obt||z.op.ptc||z.op.pct));
 const rcHas=z=>!!(z&&z.op&&RCA.some(([k])=>z.op[k]));
 function rcFix(){(E.ss||[]).forEach(z=>{if(rcHas(z))z.op.ok=1})}
 const rcPT=()=>E.teeth.filter(t=>!isMk(t));
@@ -519,7 +517,7 @@ function rcBox(i){
   if(o[k]&&k==='prp')d=`<div class="rcm">${[['R','Rotary'],['M','Manual']].map(([v,n])=>`<button type="button" class="${(o.m||'R')===v?'on':''}" aria-pressed="${(o.m||'R')===v}" onclick="E.ss[${i}].op.m='${v}';rcUp()">${n}</button>`).join('')}</div>`+(pt.map(t=>`<div class="rcc"><b>${t}</b>${rcCn(t).map(c=>{const q=rcPr(z,t,c.n),f=(p,n)=>`<small>${n}</small><input type="text" inputmode="decimal" aria-label="${t} ${c.n} ${n}" value="${esc(q[p])}" oninput="rcPr(E.ss[${i}],'${t}','${c.n}').${p}=this.value">`;return `<div class="rci rcq"><span>${rcNm(c.n)}${c.l?` <small>(${esc(c.l)} mm)</small>`:''}</span>${o.m==='M'?'':f('t','Taper')}${f('z','Size')}</div>`}).join('')}${rcCn(t).length>1?`<button type="button" class="sm" dir="rtl" onclick="rcSame(${i},'${t}')">نفس قياس القناة الأولى للكل</button>`:''}</div>`).join('')||need);
   return `<div class="rcp${o[k]?' on':''}"><button type="button" class="rcb" aria-pressed="${!!o[k]}" onclick="rcT(${i},'${k}')"><i>${o[k]?'✓':''}</i><span>${l}</span>${pv>=0?`<small dir="rtl">تم في الجلسة ${pv+1}</small>`:''}</button>${d}</div>`};
  return `<span class="rct">ما تم إجراؤه (اختر ثم اضغط تثبيت)</span><div class="rcs" dir="ltr">${rcList(z).map(row).join('')}</div>${rcHas(z)?`<button type="button" class="btn rcok" onclick="rcOk(${i})">✓ تثبيت الإجراء</button>`:''}`}
-function rcUp(){(E.ss||[]).forEach((z,i)=>{const e=$('#rco'+i);if(e)e.innerHTML=rcBox(i)});if($('#scs'))stUp()}
+function rcUp(){(E.ss||[]).forEach((z,i)=>{const e=$('#rco'+i);if(e)e.innerHTML=rcBox(i)})}
 function rcT(i,k){const z=E.ss[i];z.op=z.op||{};if(z.op[k])delete z.op[k];else z.op[k]=1;rcUp()}
 function rcOk(i){E.ss[i].op.ok=1;rcUp()}
 function rcEd(i){delete E.ss[i].op.ok;rcUp()}
@@ -672,7 +670,7 @@ function wbAll(){
 function wpl(e){const x=db.recs.find(r=>r.id===e.id);return x&&x.phone&&e.a>0?`<a class="sm" target="_blank" rel="noopener" href="${waLink(x.phone,wtxt(x.name,e.a,e.d,debt(x),svc(x)))}">واتساب</a>`:''}
 function stUp(){
  wbAll();
- const sc=$('#scs');if(sc&&E.type==='rct'&&rcDone(E))sc.textContent='العلاج مكتمل: كل المبلغ المتبقي يُحسب ديناً.';else if(sc&&E.type==='rct'){const t=E.ss.reduce((a,z)=>a+(+z.sc||0),0),c=+E.cost||0;sc.textContent=t>0?'مجموع تكلفة الجلسات: '+money(t)+(c>0?' من الإجمالي '+money(c)+(t>c?' ⚠ أكبر من الإجمالي':t<c?' (غير موزَّع: '+money(c-t)+')':''):''):'اكتب تكلفة كل جلسة لتُحسب الديون بدقة، وإلا تُقسَّم التكلفة بالتساوي على الجلسات.'}
+ const sc=$('#scs');if(sc&&E.type==='rct'){const t=E.ss.reduce((a,z)=>a+(+z.sc||0),0),c=+E.cost||0;sc.textContent=t>0?'مجموع تكلفة الجلسات: '+money(t)+(c>0?' من الإجمالي '+money(c)+(t>c?' ⚠ أكبر من الإجمالي':t<c?' (غير موزَّع: '+money(c-t)+')':''):''):'اكتب تكلفة كل جلسة لتُحسب الديون بدقة، وإلا تُقسَّم التكلفة بالتساوي على الجلسات.'}
  if(isLb(E.type))labUp();
  const d0=debt(E),sb=$('#stb'),sd=$('#stdone');
  if(sb)sb.style.display=(d0<=0&&!stOpen)?'none':'';
@@ -709,7 +707,6 @@ function ed(){
 function dueOf(x){
  const d=debt(x);if(d<=0)return 0;if(x.stp)return d;
  const pd=paid(x);let ea=null;
- if(rcDone(x))return d;
  if(x.type==='rct'){
   const ss=x.ss||[],dn=ss.filter(z=>z.note||rcHas(z)||(z.img&&z.img.length)||(+z.paid>0)),c=+x.cost||0;
   if(ss.some(z=>z.sc!==''&&z.sc!=null))ea=dn.reduce((t,z)=>t+(+z.sc||0),0);
@@ -2242,7 +2239,7 @@ function rcMnu(id){const x=db.recs.find(q=>q.id===id);if(!x)return;
 if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('#nav').offsetHeight;if(h)document.documentElement.style.setProperty('--nh',h+'px')}).observe($('#nav'));
 
 /* التحديث التلقائي */
-const APPV='2026.12.27-1';let upT=Date.now();
+const APPV='2026.12.27-2';let upT=Date.now();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{})}
 async function upChk(){
  if(!navigator.onLine||location.protocol!=='https:')return;
