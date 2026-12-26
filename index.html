@@ -342,13 +342,34 @@ const ptTypes=g=>[...new Set(g.recs.map(x=>x.type))];
 const secN=t=>(TL[t]||t).replace(/^مرضى\s*/,'');
 const ptSecs=()=>TB.concat((db.cs||[]).map(s=>s.id)).filter(k=>TL[k]);
 function ptNew(){sheet(`<h3>مريض جديد</h3><p class="mut">اختر القسم الذي سيُعالَج فيه المريض أولاً. بعدها يمكنك إضافة علاجات أخرى له من ملفه بدون إعادة كتابة معلوماته.</p><div class="ptg">${ptSecs().map(t=>`<button class="btn s" onclick="nw('${t}')">${esc(secN(t))}</button>`).join('')}</div><button class="btn s" onclick="closeSheet()">إلغاء</button>`)}
+/* رسالة واتساب: تفاصيل التسديد لكل حالات المريض */
+function payL(x){const L=x.type==='rct'?(x.ss||[]).map(z=>({a:+z.paid||0,d:z.date})):[{a:+x.paid||0,d:x.date}];
+ return L.concat((x.st||[]).map(q=>({a:+q.a||0,d:q.d}))).filter(q=>q.a>0).sort((p,q)=>(p.d||'').localeCompare(q.d||''))}
+function payMsg(g){
+ const mk=full=>{const ds=g.recs.reduce((t,x)=>t+(+x.disc||0),0),o=['مرحباً '+g.name+'، هذه تفاصيل التسديد الخاصة بكم لدى '+cfg().cn+':'];
+  let i=0;g.recs.forEach(x=>{const c=cOf(x),p=paid(x),m=debt(x),L=payL(x);if(!c&&!p&&!m)return;
+   const T=(x.teeth||[]).join('، ');
+   o.push('','*'+(++i)+'. '+svcOf(x)+(T?' ('+T+')':'')+'*');
+   if(c)o.push('التكلفة: '+money(c)+' دينار');
+   if(+x.disc>0)o.push('التخفيض: '+money(x.disc)+' دينار');
+   if(full&&L.length)L.forEach(q=>o.push('- دفعة '+money(q.a)+' دينار'+(q.d?' بتاريخ '+q.d:'')));
+   if(!full||L.length!==1)o.push('المدفوع: '+money(p)+' دينار');
+   if(m>0)o.push('المتبقي: '+money(m)+' دينار')});
+  o.push('','*المجموع*');if(g.cost)o.push('التكلفة الكلية: '+money(g.cost)+' دينار');
+  if(ds>0)o.push('مجموع التخفيض: '+money(ds)+' دينار');
+  o.push('المدفوع الكلي: '+money(g.paid)+' دينار');
+  if(g.debt>0)o.push('المتبقي الكلي: '+money(g.debt)+' دينار');
+  else if(g.paid+ds>=g.cost)o.push('لا يوجد مبلغ متبقٍّ.');
+  o.push('','شكراً لكم، ونتمنى لكم دوام الصحة.');return o.join('\n')};
+ const t=mk(true);return encodeURIComponent(t).length>12000?mk(false):t;
+}
 function ptOpen(k,wa){
  const g=ptOf(k);if(!g){closeSheet();return r()}ptK=k;
  const H=HX.filter(([q])=>g.h[q]).map(a=>a[1]).concat(g.hx?[g.hx]:[]).join('، ')||'—';
  const lastId=g.recs[g.recs.length-1].id,sv=[...new Set(g.recs.filter(x=>dueOf(x)>0).map(svc))].join('، ');
  sheet(`<h3>👤 ${esc(g.name)}</h3>${g.dup?`<p class="dg">⚠ يوجد مريض آخر بنفس الاسم، والتمييز بينهما برقم الهاتف${g.phone?'':'. هذا الملف بلا رقم هاتف، أضف الرقم داخل العلاج ليُربط بملف صاحبه'}.</p>`:''}
 <div class="cd"><p>الهاتف: <b>${esc(g.phone||'—')}</b> &nbsp; العمر: <b>${esc(g.age||'—')}</b></p><p>التاريخ المرضي: <b>${esc(H)}</b></p><p>الخانات: ${gMs(g).reverse().map(m=>`<span class="ptc">📁 ${mLb(m)}</span>`).join('')}${gImp(g)?'<span class="ptc">📥 مستورد</span>':''}</p><div class="row2">${g.phone?`<a class="sm" target="_blank" rel="noopener" href="${waLink(g.phone,genMsg(g.name))}">واتساب</a>`:''}${g.phone&&g.due>0?`<a class="sm" target="_blank" rel="noopener" href="${waLink(g.phone,remMsg(g.name,g.due,sv))}">تذكير بمجموع الدين</a>`:''}<button class="sm" onclick="ptEdit(${esc(JSON.stringify(k))})">✏️ تعديل معلومات المريض</button><button class="sm" onclick="closeSheet();rxFor('${lastId}')">وصفة</button></div><p class="mut">تعديل الاسم أو الهاتف أو العمر أو التاريخ المرضي من زر «تعديل معلومات المريض» أو داخل أي علاج يُحدَّث تلقائياً في كل علاجاته، وإذا طابق الاسم والرقم مريضاً آخر يُدمج الملفان.</p></div>${g.phone?ptDupBox(phN(g.phone)):''}
-<div class="gg ptgg"><div class="sc"><span>التكلفة الكلية</span><b>${mr(g.cost)}</b><small>د.ع</small></div><div class="sc"><span>المدفوع الكلي</span><b>${mr(g.paid)}</b><small>د.ع</small></div><div class="sc"><span>الدين (عن العمل المنجز)</span><b class="${g.due>0?'dg':''}">${mr(g.due)}</b><small>د.ع</small></div>${g.debt-g.due>0?`<div class="sc"><span>باقي العلاج (لم يُنجز بعد)</span><b>${mr(g.debt-g.due)}</b><small>د.ع</small></div>`:''}</div>
+<div class="gg ptgg"><div class="sc"><span>التكلفة الكلية</span><b>${mr(g.cost)}</b><small>د.ع</small></div><div class="sc"><span>المدفوع الكلي</span><b>${mr(g.paid)}</b><small>د.ع</small>${g.paid>0?(g.phone?`<a class="sm" id="ptpw" style="margin-top:6px;text-align:center;white-space:normal;font-size:13px;line-height:1.5;padding:5px 6px" target="_blank" rel="noopener" href="${esc(waLink(g.phone,payMsg(g)))}">إرسال التفاصيل واتساب</a>`:'<small class="mut">أضف رقم الهاتف لإرسال تفاصيل التسديد</small>'):''}</div><div class="sc"><span>الدين (عن العمل المنجز)</span><b class="${g.due>0?'dg':''}">${mr(g.due)}</b><small>د.ع</small></div>${g.debt-g.due>0?`<div class="sc"><span>باقي العلاج (لم يُنجز بعد)</span><b>${mr(g.debt-g.due)}</b><small>د.ع</small></div>`:''}</div>
 ${wa?`<div class="cd"><b>✓ تم تسجيل التسديد</b><br><a class="btn s" target="_blank" rel="noopener" href="${wa}">إرسال التسديد للمريض عبر واتساب</a></div>`:''}<h4>العلاجات (${g.recs.length})</h4><div class="tw"><table><thead><tr><th>القسم</th><th>التاريخ</th><th>التفاصيل</th><th>الطبيب</th><th>التكلفة</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>${g.recs.map(x=>`<tr onclick="ev('${x.id}')"><td><b>${esc(secN(x.type))}</b></td><td>${esc(workDate(x)||x.date)}</td><td>${det(x)}</td><td>${esc(tdr(x))}</td><td>${costOf(x)}</td><td>${money(paid(x))}</td>${remCell(dueOf(x),rest(x))}</tr>`).join('')}</tbody></table></div>
 <p class="mut">اضغط على أي علاج لفتحه وتعديله.</p>
 ${g.debt>0?`<div class="cd"><b>تسديد موحّد</b><p class="mut">اكتب المبلغ الذي دفعه المريض، ويوزّعه البرنامج تلقائياً على علاجاته التي عليها متبقٍّ (الأقدم أولاً)، ويُسجَّل في الدخل اليومي حسب طبيب كل علاج.</p><div class="two"><label>المبلغ<input id="ppa" type="text" inputmode="text" autocomplete="off" placeholder="مثال: 25000 أو 25 ألف" oninput="mh(this);ptPrev()"><small class="mut"></small></label><label>التاريخ<input id="ppd" type="date" value="${today()}"></label></div><p class="mut" id="ppv"></p><button class="btn" onclick="ptPay()">تسجيل التسديد</button></div>`:''}
