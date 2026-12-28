@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عيادة تَبسم">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-version" content="2026.12.28-1">
+<meta name="app-version" content="2026.12.28-2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عيادة تَبسم</title>
 <meta name="theme-color" content="#0E6B73">
@@ -158,7 +158,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden}.av svg{width:100%;height:100%}
 .hxw{color:#A3271B!important;font-weight:600}
 .dots{width:44px;height:44px;border:0;background:none;border-radius:50%;color:var(--mut);display:grid;place-items:center;cursor:pointer;padding:0}.dots:hover{background:var(--soft)}
-.mnu{display:grid;gap:8px}.mnu button{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:right;cursor:pointer}.mnu .ic{color:var(--pri)}.mnu .del,.mnu .del .ic{color:var(--acc)}
+.pyo{display:block;width:100%;box-sizing:border-box;margin:8px 0;text-align:right;text-decoration:none;white-space:normal}.pyo small{display:block;font-weight:400;font-size:13px;margin-top:2px}.pyo.ok b::after{content:' ✓'}.mnu{display:grid;gap:8px}.mnu button{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-align:right;cursor:pointer}.mnu .ic{color:var(--pri)}.mnu .del,.mnu .del .ic{color:var(--acc)}
 .fbr{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));background:var(--card);margin:14px -16px calc(-18px - env(safe-area-inset-bottom,0px));padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:3}
 /* ----- التابلت ----- */
 body.tb #side{display:flex}body.tb>header,body.tb #top{display:none}
@@ -344,34 +344,39 @@ const ptTypes=g=>[...new Set(g.recs.map(x=>x.type))];
 const secN=t=>(TL[t]||t).replace(/^مرضى\s*/,'');
 const ptSecs=()=>TB.concat((db.cs||[]).map(s=>s.id)).filter(k=>TL[k]);
 function ptNew(){sheet(`<h3>مريض جديد</h3><p class="mut">اختر القسم الذي سيُعالَج فيه المريض أولاً. بعدها يمكنك إضافة علاجات أخرى له من ملفه بدون إعادة كتابة معلوماته.</p><div class="ptg">${ptSecs().map(t=>`<button class="btn s" onclick="nw('${t}')">${esc(secN(t))}</button>`).join('')}</div><button class="btn s" onclick="closeSheet()">إلغاء</button>`)}
-/* رسالة واتساب: تفاصيل التسديد لكل حالات المريض */
+/* رسالة واتساب: تفاصيل التسديد لكل حالات المريض، أو لقسم واحد (g.sec) */
 function payL(x){const L=x.type==='rct'?(x.ss||[]).map(z=>({a:+z.paid||0,d:z.date})):[{a:+x.paid||0,d:x.date}];
  return L.concat((x.st||[]).map(q=>({a:+q.a||0,d:q.d}))).filter(q=>q.a>0).sort((p,q)=>(p.d||'').localeCompare(q.d||''))}
 function payMsg(g){
- const mk=full=>{const ds=g.recs.reduce((t,x)=>t+(+x.disc||0),0),o=['مرحباً '+g.name+'، هذه تفاصيل التسديد الخاصة بكم لدى '+cfg().cn+':'];
+ const mk=full=>{const ds=g.recs.reduce((t,x)=>t+(+x.disc||0),0),o=['مرحباً '+g.name+'، هذه تفاصيل التسديد الخاصة '+(g.sec?'بقسم «'+secN(g.sec)+'»':'بكم')+' لدى '+cfg().cn+':'],one=g.sec&&g.recs.length===1;
   let i=0;g.recs.forEach(x=>{const c=cOf(x),p=paid(x),m=debt(x),L=payL(x);if(!c&&!p&&!m)return;
    const T=(x.teeth||[]).join('، ');
-   o.push('','*'+(++i)+'. '+svcOf(x)+(T?' ('+T+')':'')+'*');
+   o.push('','*'+(one?'':(++i)+'. ')+svcOf(x)+(T?' ('+T+')':'')+'*');
    if(c)o.push('التكلفة: '+money(c)+' دينار');
    if(+x.disc>0)o.push('التخفيض: '+money(x.disc)+' دينار');
    if(full&&L.length)L.forEach(q=>o.push('- دفعة '+money(q.a)+' دينار'+(q.d?' بتاريخ '+q.d:'')));
    if(!full||L.length!==1)o.push('المدفوع: '+money(p)+' دينار');
    if(m>0)o.push('المتبقي: '+money(m)+' دينار')});
-  o.push('','*المجموع*');if(g.cost)o.push('التكلفة الكلية: '+money(g.cost)+' دينار');
+  if(!one){o.push('',g.sec?'*مجموع القسم*':'*المجموع*');if(g.cost)o.push('التكلفة الكلية: '+money(g.cost)+' دينار');
   if(ds>0)o.push('مجموع التخفيض: '+money(ds)+' دينار');
   o.push('المدفوع الكلي: '+money(g.paid)+' دينار');
-  if(g.debt>0)o.push('المتبقي الكلي: '+money(g.debt)+' دينار');
-  else if(g.paid+ds>=g.cost)o.push('لا يوجد مبلغ متبقٍّ.');
+  if(g.debt>0)o.push('المتبقي الكلي: '+money(g.debt)+' دينار')}
+  if(!(g.debt>0)&&g.paid+ds>=g.cost)o.push('لا يوجد مبلغ متبقٍّ'+(g.sec?' عن هذا القسم':'')+'.');
   o.push('','شكراً لكم، ونتمنى لكم دوام الصحة.');return o.join('\n')};
  const t=mk(true);return encodeURIComponent(t).length>12000?mk(false):t;
 }
+/* حالات المريض موزّعة على الأقسام، لكل قسم مجموعه */
+const paySecs=g=>ptTypes(g).map(t=>{const L=g.recs.filter(x=>x.type===t),S=f=>L.reduce((a,x)=>a+f(x),0);return Object.assign({},g,{sec:t,recs:L,cost:S(cOf),paid:S(paid),debt:S(debt),due:S(dueOf)})}).filter(q=>q.cost||q.paid||q.debt);
+function payAsk(k){const g=ptOf(k);if(!g)return;ptK=k;
+ const b=(q,l)=>`<a class="btn s pyo" target="_blank" rel="noopener" href="${esc(waLink(g.phone,payMsg(q)))}" onclick="this.classList.add('ok')"><b>${esc(l)}</b><small>المدفوع ${money(q.paid)} د.ع${q.debt>0?' · المتبقي '+money(q.debt)+' د.ع':q.paid+q.recs.reduce((t,x)=>t+(+x.disc||0),0)>=q.cost?' · مسدَّد بالكامل':''}</small></a>`;
+ sheet(`<h3>إرسال تفاصيل التسديد</h3><p class="mut">إلى ${esc(g.name)} عبر واتساب. اختر ما تريد إرساله:</p>${b(g,'كل الحالات في رسالة واحدة')}<h4>أو كل قسم برسالة منفصلة</h4>${paySecs(g).map(q=>b(q,secN(q.sec)+(q.recs.length>1?' ('+(q.recs.length===2?'حالتان':q.recs.length+(q.recs.length<11?' حالات':' حالة'))+')':''))).join('')}<button class="btn s" onclick="ptOpen(ptK)">رجوع إلى ملف المريض</button>`)}
 function ptOpen(k,wa){
  const g=ptOf(k);if(!g){closeSheet();return r()}ptK=k;
  const H=HX.filter(([q])=>g.h[q]).map(a=>a[1]).concat(g.hx?[g.hx]:[]).join('، ')||'—';
  const lastId=g.recs[g.recs.length-1].id,sv=[...new Set(g.recs.filter(x=>dueOf(x)>0).map(svc))].join('، ');
  sheet(`<h3>👤 ${esc(g.name)}</h3>${g.dup?`<p class="dg">⚠ يوجد مريض آخر بنفس الاسم، والتمييز بينهما برقم الهاتف${g.phone?'':'. هذا الملف بلا رقم هاتف، أضف الرقم داخل العلاج ليُربط بملف صاحبه'}.</p>`:''}
 <div class="cd"><p>الهاتف: <b>${esc(g.phone||'—')}</b> &nbsp; العمر: <b>${esc(g.age||'—')}</b></p><p>التاريخ المرضي: <b>${esc(H)}</b></p><p>الخانات: ${gMs(g).reverse().map(m=>`<span class="ptc">📁 ${mLb(m)}</span>`).join('')}${gImp(g)?'<span class="ptc">📥 مستورد</span>':''}</p><div class="row2">${g.phone?`<a class="sm" target="_blank" rel="noopener" href="${waLink(g.phone,genMsg(g.name))}">واتساب</a>`:''}${g.phone&&g.due>0?`<a class="sm" target="_blank" rel="noopener" href="${waLink(g.phone,remMsg(g.name,g.due,sv))}">تذكير بمجموع الدين</a>`:''}<button class="sm" onclick="ptEdit(${esc(JSON.stringify(k))})">✏️ تعديل معلومات المريض</button><button class="sm" onclick="closeSheet();rxFor('${lastId}')">وصفة</button></div><p class="mut">تعديل الاسم أو الهاتف أو العمر أو التاريخ المرضي من زر «تعديل معلومات المريض» أو داخل أي علاج يُحدَّث تلقائياً في كل علاجاته، وإذا طابق الاسم والرقم مريضاً آخر يُدمج الملفان.</p></div>${g.phone?ptDupBox(phN(g.phone)):''}
-<div class="gg ptgg"><div class="sc"><span>التكلفة الكلية</span><b>${mr(g.cost)}</b><small>د.ع</small></div><div class="sc"><span>المدفوع الكلي</span><b>${mr(g.paid)}</b><small>د.ع</small>${g.paid>0?(g.phone?`<a class="sm" id="ptpw" style="margin-top:6px;text-align:center;white-space:normal;font-size:13px;line-height:1.5;padding:5px 6px" target="_blank" rel="noopener" href="${esc(waLink(g.phone,payMsg(g)))}">إرسال التفاصيل واتساب</a>`:'<small class="mut">أضف رقم الهاتف لإرسال تفاصيل التسديد</small>'):''}</div><div class="sc"><span>الدين (عن العمل المنجز)</span><b class="${g.due>0?'dg':''}">${mr(g.due)}</b><small>د.ع</small></div>${g.debt-g.due>0?`<div class="sc"><span>باقي العلاج (لم يُنجز بعد)</span><b>${mr(g.debt-g.due)}</b><small>د.ع</small></div>`:''}</div>
+<div class="gg ptgg"><div class="sc"><span>التكلفة الكلية</span><b>${mr(g.cost)}</b><small>د.ع</small></div><div class="sc"><span>المدفوع الكلي</span><b>${mr(g.paid)}</b><small>د.ع</small>${g.paid>0?(g.phone?(paySecs(g).length>1?`<button type="button" class="sm" id="ptpw" style="margin-top:6px;text-align:center;white-space:normal;font-size:13px;line-height:1.5;padding:5px 6px" onclick="payAsk(${esc(JSON.stringify(k))})">إرسال التفاصيل واتساب</button>`:`<a class="sm" id="ptpw" style="margin-top:6px;text-align:center;white-space:normal;font-size:13px;line-height:1.5;padding:5px 6px" target="_blank" rel="noopener" href="${esc(waLink(g.phone,payMsg(g)))}">إرسال التفاصيل واتساب</a>`):'<small class="mut">أضف رقم الهاتف لإرسال تفاصيل التسديد</small>'):''}</div><div class="sc"><span>الدين (عن العمل المنجز)</span><b class="${g.due>0?'dg':''}">${mr(g.due)}</b><small>د.ع</small></div>${g.debt-g.due>0?`<div class="sc"><span>باقي العلاج (لم يُنجز بعد)</span><b>${mr(g.debt-g.due)}</b><small>د.ع</small></div>`:''}</div>
 ${wa?`<div class="cd"><b>✓ تم تسجيل التسديد</b><br><a class="btn s" target="_blank" rel="noopener" href="${wa}">إرسال التسديد للمريض عبر واتساب</a></div>`:''}<h4>العلاجات (${g.recs.length})</h4><div class="tw"><table><thead><tr><th>القسم</th><th>التاريخ</th><th>التفاصيل</th><th>الطبيب</th><th>التكلفة</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>${g.recs.map(x=>`<tr onclick="ev('${x.id}')"><td><b>${esc(secN(x.type))}</b></td><td>${esc(workDate(x)||x.date)}</td><td>${det(x)}</td><td>${esc(tdr(x))}</td><td>${costOf(x)}</td><td>${money(paid(x))}</td>${remCell(dueOf(x),rest(x))}</tr>`).join('')}</tbody></table></div>
 <p class="mut">اضغط على أي علاج لفتحه وتعديله.</p>
 ${g.debt>0?`<div class="cd"><b>تسديد موحّد</b><p class="mut">اكتب المبلغ الذي دفعه المريض، ويوزّعه البرنامج تلقائياً على علاجاته التي عليها متبقٍّ (الأقدم أولاً)، ويُسجَّل في الدخل اليومي حسب طبيب كل علاج.</p><div class="two"><label>المبلغ<input id="ppa" type="text" inputmode="text" autocomplete="off" placeholder="مثال: 25000 أو 25 ألف" oninput="mh(this);ptPrev()"><small class="mut"></small></label><label>التاريخ<input id="ppd" type="date" value="${today()}"></label></div><p class="mut" id="ppv"></p><button class="btn" onclick="ptPay()">تسجيل التسديد</button></div>`:''}
@@ -2245,7 +2250,7 @@ function rcMnu(id){const x=db.recs.find(q=>q.id===id);if(!x)return;
 if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('#nav').offsetHeight;if(h)document.documentElement.style.setProperty('--nh',h+'px')}).observe($('#nav'));
 
 /* التحديث التلقائي */
-const APPV='2026.12.28-1';let upT=Date.now();
+const APPV='2026.12.28-2';let upT=Date.now();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{})}
 async function upChk(){
  if(!navigator.onLine||location.protocol!=='https:')return;
