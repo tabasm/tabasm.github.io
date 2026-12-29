@@ -396,7 +396,7 @@ const paySecs=g=>ptTypes(g).map(t=>{const L=g.recs.filter(x=>x.type===t),S=f=>L.
 /* دعوة متابعة صفحات العيادة في آخر رسالة تفاصيل التسديد: db.promo.pl خيار الإضافة (مفعّل ما لم يُلغَ) | db.promo.pc عبارة الدعوة */
 const PAYC='يسعدنا متابعتكم لصفحاتنا لمشاهدة نتائج أعمالنا وآخر العروض والنصائح:';
 const payLn=()=>(db.promo||{}).pl!==0;
-function payFt(){const l=payLn()?prLinks():'';return l?(String((db.promo||{}).pc||'').trim()||PAYC)+'\n'+l:''}
+function payFt(){const l=payLn()?prLinks():'';return l?(String((db.promo||{}).pc||'').trim()||PAYC)+'\n\n'+l:''}
 function payLk(k,e){prLk(k,e);payRe()}
 let payOp=false;
 function payRe(){const p=$('#sh .pn'),y=p?p.scrollTop:0;payAsk(ptK);const n=$('#sh .pn');if(n)n.scrollTop=y}
@@ -2274,8 +2274,11 @@ const PRT=[['عرض جديد','مرحباً {الاسم}، من {العيادة}
 const PRL=[['fb','فيسبوك','https://www.facebook.com/',/(^|\.)(facebook\.com|fb\.com|fb\.me)$/],['ig','انستغرام','https://www.instagram.com/',/(^|\.)instagram\.com$/],['tt','تيك توك','https://www.tiktok.com/@',/(^|\.)tiktok\.com$/]];
 const prG=()=>Object.assign({t:PRT[0][1],ln:1,st:1,au:0,c:'1'},db.promo||{});
 function prSet(k,v){db.promo=db.promo||{};db.promo[k]=v;save()}
-function prLinks(){const p=prG();return PRL.filter(q=>p[q[0]]).map(q=>q[1]+': '+p[q[0]]).join('\n')}
-function prAuto(){const p=prG(),l=p.au?prLinks():'';return l?'\n\nتابعوا صفحاتنا:\n'+l:''}
+/* شكل الرابط داخل الرسائل: قصير وبلا زوائد التتبّع. يبقى id لأن بعض صفحات فيسبوك لا تُفتح بدونه */
+function prSh(v){try{const u=new URL(v),k=['id','story_fbid'].filter(q=>u.searchParams.get(q)).map(q=>q+'='+encodeURIComponent(u.searchParams.get(q))).join('&'),fb=/facebook\.com$/.test(u.hostname);return u.hostname.replace(/^(www|m)\./,'')+u.pathname.replace(/\/+$/,'')+(fb&&k?'?'+k:'')}catch(e){return v}}
+const PRI={fb:'🔵',ig:'📸',tt:'🎵'};
+function prLinks(){const p=prG();return PRL.filter(q=>p[q[0]]).map(q=>PRI[q[0]]+' '+q[1]+'\n'+prSh(p[q[0]])).join('\n\n')}
+function prAuto(){const p=prG(),l=p.au?prLinks():'';return l?'\n\nتابعوا صفحاتنا:\n\n'+l:''}
 /* رابط كامل أو اسم المستخدم فقط */
 function prUrl(k,v){v=String(v||'').trim();if(!v)return '';const q=PRL.find(x=>x[0]===k);
  if(/^@?[\w.\-]+$/.test(v)&&!/\.(com|me)$/i.test(v))return q[2]+v.replace(/^@/,'');
@@ -2284,7 +2287,7 @@ function prLk(k,e){const u=prUrl(k,e.value);if(u===null){toast('الرابط غ�
 /* نص الرسالة. بدون اسم = النص الموحّد لقائمة البث */
 function prMsg(n){const p=prG(),V={'العيادة':cfg().cn,'اسم_العيادة_الكامل':cfg().full,'رقم_العيادة':cfg().ph};let t=String(p.t||'');
  t=n?t.replace(/\{الاسم\}/g,()=>n):t.replace(/[ \t]*\{الاسم\}/g,'');t=t.replace(/\{([^{}\n]+)\}/g,(m,k)=>V[k.trim()]!=null?V[k.trim()]:m).trim();
- const l=p.ln?prLinks():'';if(l)t+='\n\nتابعوا صفحاتنا:\n'+l;if(p.st)t+='\n\nلإيقاف رسائل العروض أرسلوا كلمة: توقف';return t}
+ const l=p.ln?prLinks():'';if(l)t+='\n\nتابعوا صفحاتنا:\n\n'+l;if(p.st)t+='\n\nلإيقاف رسائل العروض أرسلوا كلمة: توقف';return t}
 const prBad=()=>{const t=String(prG().t||'');return !t.trim()?'اكتب نص الإعلان أولاً':/\[[^\]]*\]/.test(t)?'أكمل الكلام الموجود بين القوسين [ ] في نص الإعلان أولاً':''};
 /* رقم واحد = رسالة واحدة، حتى لو كان لأكثر من مريض من نفس العائلة */
 const prOk=d=>/^7\d{9}$/.test(d)||(d.length>=11&&d.length<=15&&d[0]!=='0');
