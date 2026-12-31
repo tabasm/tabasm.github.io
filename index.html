@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عيادة تَبسم">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-version" content="2026.12.31-3">
+<meta name="app-version" content="2026.12.31-4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عيادة تَبسم</title>
 <meta name="theme-color" content="#0E6B73">
@@ -852,21 +852,32 @@ function cpFlt(v){CP.q=v;const w=v.trim().toLowerCase();let n=0;document.querySe
 function cpWa(q,p){
  const x=q.x,tel=x.type==='imp'?ipTel(x,q.k):String(x.labPhone||'').trim();if(!tel)return '';
  const o=E;E=x;try{return waLink(tel,x.type==='imp'?ipTxt(q.k,p):labTxt(p))}finally{E=o}}
+/* تكلفة الجهة وتخفيضها كما هي محفوظة في ملف المريض */
+const cpF=(x,k,f)=>x.type==='imp'?ipK(k,f):IPM[f],cpO=(x,k)=>x.type==='imp'?ipO(x,k):x,cpV=(x,k,f)=>String(cpO(x,k)[cpF(x,k,f)]??'');
+/* أقصى مبلغ للدفعة بحسب التكلفة المكتوبة الآن؛ data-o = مجموع بقية الدفعات */
+const cpMx=()=>Math.max(0,(+pm($('#cpc').value)||0)-(+pm($('#cpx').value)||0)-(+$('#cpc').dataset.o||0));
+function cpUp(){const m=cpMx(),b=$('#cpm');b.hidden=!(m>0);b.querySelector('b').textContent=mr(m)}
 /* إضافة أو تعديل تسديد لحالة واحدة */
 function cpBox(id,k,i){
  const q=cpGet(id,k);if(!q)return toast('هذه الحالة غير موجودة');
  const p=i==null?null:q.lp.find(z=>z.i===i);if(i!=null&&!p)return toast('هذا التسديد محذوف');
- const mx=Math.max(0,q.c-q.p+(p?p.a:0)),old=p?`,${i},${p.a},'${esc(p.d)}'`:'';
- sheet(`<h3>${p?'تعديل التسديد':'إضافة تسديد'}</h3><p><b>${esc(q.x.name)}</b> - ${cpSv(q)}<br>${esc(cpNm(q))}</p><p class="mut">التكلفة ${mr(q.c)} | المسدد ${mr(q.p)} | المتبقي ${mr(q.r)}</p><label>المبلغ (د.ع)<input id="cpa" type="text" inputmode="text" autocomplete="off" placeholder="مثال: 25000 أو 25 ألف" value="${p?p.a:''}" oninput="mh(this)"><small class="mut">${p?'= '+money(p.a)+' د.ع':''}</small></label>${mx>0?`<button type="button" class="sm" style="min-height:44px" onclick="$('#cpa').value='${mx}';mh($('#cpa'))">${p?'المبلغ المطلوب':'كامل المتبقي'}: ${mr(mx)}</button>`:''}<label>تاريخ التسديد<input id="cpd" type="date" value="${p?esc(p.d):today()}"></label><div class="fr"><button class="btn" onclick="cpSave('${id}','${k}'${old})">${p?'حفظ التعديل':'حفظ التسديد'}</button><button class="btn s" onclick="closeSheet()">إغلاق</button></div>`)}
+ const oth=q.p-(p?p.a:0),mx=Math.max(0,q.c-oth),old=p?`,${i},${p.a},'${esc(p.d)}'`:'';
+ sheet(`<h3>${p?'تعديل التسديد':'إضافة تسديد'}</h3><p><b>${esc(q.x.name)}</b> - ${cpSv(q)}<br>${esc(cpNm(q))}</p><p class="mut">التكلفة ${mr(q.c)} | المسدد ${mr(q.p)} | المتبقي ${mr(q.r)}</p><label>المبلغ (د.ع)<input id="cpa" type="text" inputmode="text" autocomplete="off" placeholder="مثال: 25000 أو 25 ألف" value="${p?p.a:''}" oninput="mh(this)"><small class="mut">${p?'= '+money(p.a)+' د.ع':''}</small></label><button type="button" class="sm" id="cpm" style="min-height:44px"${mx>0?'':' hidden'} onclick="$('#cpa').value=cpMx();mh($('#cpa'))">${p?'المبلغ المطلوب':'كامل المتبقي'}: <b>${mr(mx)}</b></button><label>تاريخ التسديد<input id="cpd" type="date" value="${p?esc(p.d):today()}"></label><div class="cd"><b>التكلفة على العيادة</b><div class="two">${[['cpc','التكلفة','c'],['cpx','التخفيض (اختياري)','dc']].map(([d,l,f])=>{const v=cpV(q.x,k,f);return `<label>${l}<input id="${d}" type="text" inputmode="text" autocomplete="off" data-o="${oth}" data-v="${esc(v)}" value="${esc(v)}" oninput="mh(this);cpUp()"><small class="mut">${v!==''?'= '+money(v)+' د.ع':''}</small></label>`}).join('')}</div><p class="mut">تغيير التكلفة يُحفظ في ملف المريض ويُغيّر الصافي والحصص.${p?'':' لتعديل التكلفة فقط اترك المبلغ فارغاً.'}</p></div><div class="fr"><button class="btn" onclick="cpSave('${id}','${k}'${old})">${p?'حفظ التعديل':'حفظ التسديد'}</button><button class="btn s" onclick="closeSheet()">إغلاق</button></div>`)}
 /* يتأكد أن الدفعة لم تتغير من جهاز آخر قبل تعديلها أو حذفها */
 const cpSame=(p,a,d)=>p&&(+p.a||0)===a&&(p.d||'')===d;
 function cpSave(id,k,i,oa,od){
  const q=cpGet(id,k),a=+pm($('#cpa').value),d=$('#cpd').value;if(!q){closeSheet();return toast('هذه الحالة غير موجودة')}
- if(!(a>0)||!d)return toast('اكتب المبلغ والتاريخ');
+ const ic=$('#cpc'),ix=$('#cpx'),nc=pm(ic.value),nx=pm(ix.value),ch=nc!==ic.dataset.v||nx!==ix.dataset.v,only=i==null&&!(a>0)&&ch&&$('#cpa').value.trim()==='';
+ if(!only&&(!(a>0)||!d))return toast('اكتب المبلغ والتاريخ');
+ if(ch){if(!(+nc>0))return toast('اكتب التكلفة');if((+nx||0)>+nc)return toast('التخفيض أكبر من التكلفة')
+  if(cpV(q.x,k,'c')!==ic.dataset.v||cpV(q.x,k,'dc')!==ix.dataset.v){closeSheet();r();return toast('تغيّرت التكلفة من جهاز آخر، افتحها من جديد')}}
  const L=cpArr(q.x,k);if(i!=null&&!cpSame(L[i],oa,od)){closeSheet();r();return toast('تغيّر هذا التسديد، افتحه من جديد')}
- const mx=Math.max(0,q.c-q.p+(i!=null?oa:0));if(a>mx)return toast('المبلغ أكبر من المتبقي ('+mr(mx)+')');
- if(i!=null)Object.assign(L[i],{a:String(a),d});else{const e=L.findIndex(z=>!(+z.a>0));e>=0?L[e]={a:String(a),d}:L.push({a:String(a),d})}
+ const oth=q.p-(i!=null?oa:0),net=ch?+nc-(+nx||0):q.c,mx=Math.max(0,net-oth);
+ if(only?q.p>net:a>mx)return toast(only?'التكلفة أقل من المسدد ('+mr(q.p)+')':'المبلغ أكبر من المتبقي ('+mr(mx)+')');
+ if(ch){const o=cpO(q.x,k);o[cpF(q.x,k,'c')]=nc;o[cpF(q.x,k,'dc')]=nx}
+ if(!only){if(i!=null)Object.assign(L[i],{a:String(a),d});else{const e=L.findIndex(z=>!(+z.a>0));e>=0?L[e]={a:String(a),d}:L.push({a:String(a),d})}}
  save();const y=scrollY;r();scrollTo(0,y);
+ if(only){closeSheet();return toast('حُفظت التكلفة')}
  const n=cpGet(id,k),w=cpWa(n,{a,d});
  sheet(`<h3>✓ حُفظ التسديد</h3><p><b>${mr(a)} د.ع</b> إلى ${esc(cpNm(n))}<br>عن حالة ${esc(n.x.name)}، بتاريخ ${d}</p><p>المتبقي على هذه الحالة: <b>${mr(n.r)}</b></p><div class="fr">${w?`<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="${esc(w)}">إرسال واتساب</a>`:''}<button class="btn s" onclick="closeSheet()">إغلاق</button></div>`)}
 function cpDel(id,k,i,a,d){ask('حذف تسديد '+mr(a)+' د.ع'+(d?' بتاريخ '+esc(d):'')+'؟',()=>{const q=cpGet(id,k),L=q&&cpArr(q.x,k);if(!q||!cpSame(L[i],a,d)){r();return toast('تغيّر هذا التسديد، حدّث الصفحة')}L.splice(i,1);save();const y=scrollY;r();scrollTo(0,y);toast('حُذف التسديد')})}
@@ -2426,7 +2437,7 @@ function rcMnu(id){const x=db.recs.find(q=>q.id===id);if(!x)return;
 if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('#nav').offsetHeight;if(h)document.documentElement.style.setProperty('--nh',h+'px')}).observe($('#nav'));
 
 /* التحديث التلقائي */
-const APPV='2026.12.31-3';let upT=Date.now();
+const APPV='2026.12.31-4';let upT=Date.now();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{})}
 async function upChk(){
  if(!navigator.onLine||location.protocol!=='https:')return;
