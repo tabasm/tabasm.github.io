@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عيادة تَبسم">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-version" content="2026.12.31-4">
+<meta name="app-version" content="2026.12.31-5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عيادة تَبسم</title>
 <meta name="theme-color" content="#0E6B73">
@@ -699,8 +699,8 @@ function labUp(){
  const a=$('#lpd'),b=$('#lrm');if(a)a.textContent=money(lpOf(E));{const n=$('#lnt');if(n)n.textContent=money(lnOf(E))}if(b)b.textContent=money(lrOf(E));
  (E.lp||[]).forEach((p,i)=>{const e=$('#wl'+i);if(!e)return;const ok=!!E.labPhone&&(+p.a)>0;e.href=ok?waLink(E.labPhone,labTxt(p)):'#';e.style.opacity=ok?1:.45;e.style.pointerEvents=ok?'auto':'none'});
  const w=$('#lwn');if(w)w.textContent=(E.lp&&E.lp.length&&!E.labPhone)?'أضف رقم '+wlab()+' لتفعيل أزرار الواتساب':'';
- const C=(+(isCo(E.type)?E.costPt:E.cost)||0)-(+E.disc||0),Lc=ltOf(E),rt=C>0&&Lc>0?Math.max(0,(C-Lc)/C):1;
- const nt=$('#cnet');if(nt)nt.textContent=C>0?'تكلفة المريض بعد التخفيض '+money(C)+' − تكلفة '+(E.type==='imp'?'الجهات':wlab())+((E.type==='imp'?IP.some(([k])=>+ipG(E,k,'dc')>0):+E.labDisc>0)?' بعد تخفيضها':'')+' '+money(Lc)+' = الصافي '+money(Math.max(0,C-Lc))+' (يُوزَّع على الأطراف بحسب المدفوع)':'';
+ const C=(+(isCo(E.type)?E.costPt:E.cost)||0)-(+E.disc||0),Lc=ltOf(E);
+ const nt=$('#cnet');if(nt)nt.textContent=C>0?'تكلفة المريض بعد التخفيض '+money(C)+' − تكلفة '+(E.type==='imp'?'الجهات':wlab())+((E.type==='imp'?IP.some(([k])=>+ipG(E,k,'dc')>0):+E.labDisc>0)?' بعد تخفيضها':'')+' '+money(Lc)+' = الصافي '+money(Math.max(0,C-Lc))+' (يُخصم من الدخل ما يُدفع لهم فعلاً بتاريخ دفعه)':'';
 }
 const IC=[['xb','أشعة قبل'],['xa','أشعة بعد'],['pb','صورة النتيجة قبل'],['pa','صورة النتيجة بعد']];
 function cleanTop(){
@@ -816,7 +816,7 @@ function workDate(x){let d=x.date||'';if(x.type==='rct')(x.ss||[]).forEach(z=>{i
 function caseDoc(x){let d=x.dr;if(x.type==='rct')(x.ss||[]).forEach(z=>{if(z.rem!=='')d=z.dr});return d}
 function vDebt(){
  const O=db.docs.slice(1),A=[];FS.debt=FS.debt||{all:1};const s=FS.debt;
- db.recs.forEach(x=>{const u=dueOf(x);if(u<=0)return;const rt=nr(x),d=caseDoc(x),q=split(u*rt,d);A.push({x,u,d,q,lab:u*(1-rt),w:workDate(x)})});
+ db.recs.forEach(x=>{const u=dueOf(x);if(u<=0)return;const l=labDue(x,u),d=caseDoc(x),q=split(u-l,d);A.push({x,u,d,q,lab:l,w:workDate(x)})});
  A.sort((p,q)=>q.u-p.u);
  const hl=A.some(e=>e.lab>0.001),mm={},ms=e=>[okM(e.w)?e.w.slice(0,7):'0000-00'],isO=e=>e.x.type==='old',N=A.filter(e=>!isO(e)),OL=A.filter(isO),B=s.imp?OL:s.all?A:N.filter(e=>fIn(ms(e),s)),su=L=>L.reduce((t,e)=>t+e.u,0);
  const T={n:0,u:0,a:0,inv:0,lab:0,o:{}},C={u:0,a:0,inv:0,lab:0,o:{}};B.forEach(e=>{C.u+=e.u;C.a+=e.q.a;C.inv+=e.q.inv;C.lab+=e.lab;if(e.q.o)C.o[e.d]=(C.o[e.d]||0)+e.q.o});
@@ -830,11 +830,11 @@ function vDebt(){
 <div class="sg">${card('إجمالي كل الديون المفتوحة',su(A),'t')}${OL.length?card('ديون عن العمل في هذا البرنامج',su(N))+card('ديون سابقة (مستوردة)',su(OL)):''}</div>
 ${fBar('debt',N.map(ms),{all:['كل الديون المفتوحة',A.length],imp:OL.length?['📥 ديون سابقة (مستوردة)',OL.length]:null})}
 <h3 style="margin-top:14px">${s.all?'كل الديون المفتوحة':s.imp?'📥 ديون سابقة (مستوردة)':'📁 '+fLb(s)}</h3>
-<div class="sg">${card('مجموع هذه الخانة',C.u)}${hl?card('تكلفة المختبر/الشركة',C.lab):''}${card('نصيب '+esc(own()),C.a,'a')}${OD.map(n=>card('نصيب '+esc(n),C.o[n]||0)).join('')}${card('نصيب المستثمر',C.inv,'i')}</div>
+<div class="sg">${card('مجموع هذه الخانة',C.u)}${hl?card('المتبقي للمختبر/الشركة',C.lab):''}${card('نصيب '+esc(own()),C.a,'a')}${OD.map(n=>card('نصيب '+esc(n),C.o[n]||0)).join('')}${card('نصيب المستثمر',C.inv,'i')}</div>
 <div class="tw"><table><thead><tr><th>المريض</th><th>الدين</th><th>القسم</th><th>الطبيب</th><th>تاريخ العمل</th><th>المدفوع</th><th></th></tr></thead><tbody>${B.slice(0,lim).map(e=>`<tr onclick="ev('${e.x.id}')"><td><b>${esc(e.x.name)}</b></td><td class="dg">${mr(e.u)}</td><td>${esc(secN(e.x.type))}</td><td>${esc(e.d||own())}</td><td>${e.w||'—'}</td><td>${mr(paid(e.x))}</td><td>${e.x.phone?`<a class="sm" target="_blank" rel="noopener" onclick="event.stopPropagation()" href="${waLink(e.x.phone,remMsg(e.x.name,e.u,svcOf(e.x)))}">تذكير واتساب</a>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="em">لا توجد ديون في هذه الخانة.</td></tr>'}</tbody></table></div>${moreB(B.length,'r()')}
 <h4>ملخص الديون بالأشهر والسنوات (حسب شهر العمل)</h4>
 <div class="tw"><table><thead><tr><th>الشهر</th><th>الحالات</th><th>إجمالي الدين</th>${hl?'<th>المختبر/الشركة</th>':''}<th>${esc(own())}</th>${OD.map(n=>`<th>${esc(n)}</th>`).join('')}<th>المستثمر</th></tr></thead><tbody>${ks.map((k,i)=>mrow(mLb(k),mm[k])+(ks[i+1]&&ks[i+1].slice(0,4)===k.slice(0,4)?'':mrow(k==='0000-00'?'مجموع بدون تاريخ':'مجموع سنة '+k.slice(0,4),yr[k.slice(0,4)],1))).join('')||`<tr><td colspan="${5+(hl?1:0)+OD.length}" class="em">لا توجد ديون.</td></tr>`}</tbody></table></div>
-<p class="mut">الحصص هي ما سيؤول لكل طرف عند تسديد هذه الديون، بعد خصم تكلفة المختبر أو الشركة.${OL.length?' الديون السابقة المستوردة لها خانة منفصلة ولا تدخل في هذا الملخص.':''}</p>`}
+<p class="mut">الحصص هي ما سيؤول لكل طرف عند تسديد هذه الديون، بعد خصم المتبقي للمختبر أو الشركة.${OL.length?' الديون السابقة المستوردة لها خانة منفصلة ولا تدخل في هذا الملخص.':''}</p>`}
 const svcOf=x=>svc(x);
 /* حسابات المختبرات والشركات: كل جهة في كل حالة، مع دفعاتها المسجلة داخل ملف المريض نفسه */
 function cpL(x){
@@ -862,7 +862,7 @@ function cpBox(id,k,i){
  const q=cpGet(id,k);if(!q)return toast('هذه الحالة غير موجودة');
  const p=i==null?null:q.lp.find(z=>z.i===i);if(i!=null&&!p)return toast('هذا التسديد محذوف');
  const oth=q.p-(p?p.a:0),mx=Math.max(0,q.c-oth),old=p?`,${i},${p.a},'${esc(p.d)}'`:'';
- sheet(`<h3>${p?'تعديل التسديد':'إضافة تسديد'}</h3><p><b>${esc(q.x.name)}</b> - ${cpSv(q)}<br>${esc(cpNm(q))}</p><p class="mut">التكلفة ${mr(q.c)} | المسدد ${mr(q.p)} | المتبقي ${mr(q.r)}</p><label>المبلغ (د.ع)<input id="cpa" type="text" inputmode="text" autocomplete="off" placeholder="مثال: 25000 أو 25 ألف" value="${p?p.a:''}" oninput="mh(this)"><small class="mut">${p?'= '+money(p.a)+' د.ع':''}</small></label><button type="button" class="sm" id="cpm" style="min-height:44px"${mx>0?'':' hidden'} onclick="$('#cpa').value=cpMx();mh($('#cpa'))">${p?'المبلغ المطلوب':'كامل المتبقي'}: <b>${mr(mx)}</b></button><label>تاريخ التسديد<input id="cpd" type="date" value="${p?esc(p.d):today()}"></label><div class="cd"><b>التكلفة على العيادة</b><div class="two">${[['cpc','التكلفة','c'],['cpx','التخفيض (اختياري)','dc']].map(([d,l,f])=>{const v=cpV(q.x,k,f);return `<label>${l}<input id="${d}" type="text" inputmode="text" autocomplete="off" data-o="${oth}" data-v="${esc(v)}" value="${esc(v)}" oninput="mh(this);cpUp()"><small class="mut">${v!==''?'= '+money(v)+' د.ع':''}</small></label>`}).join('')}</div><p class="mut">تغيير التكلفة يُحفظ في ملف المريض ويُغيّر الصافي والحصص.${p?'':' لتعديل التكلفة فقط اترك المبلغ فارغاً.'}</p></div><div class="fr"><button class="btn" onclick="cpSave('${id}','${k}'${old})">${p?'حفظ التعديل':'حفظ التسديد'}</button><button class="btn s" onclick="closeSheet()">إغلاق</button></div>`)}
+ sheet(`<h3>${p?'تعديل التسديد':'إضافة تسديد'}</h3><p><b>${esc(q.x.name)}</b> - ${cpSv(q)}<br>${esc(cpNm(q))}</p><p class="mut">التكلفة ${mr(q.c)} | المسدد ${mr(q.p)} | المتبقي ${mr(q.r)}</p><label>المبلغ (د.ع)<input id="cpa" type="text" inputmode="text" autocomplete="off" placeholder="مثال: 25000 أو 25 ألف" value="${p?p.a:''}" oninput="mh(this)"><small class="mut">${p?'= '+money(p.a)+' د.ع':''}</small></label><button type="button" class="sm" id="cpm" style="min-height:44px"${mx>0?'':' hidden'} onclick="$('#cpa').value=cpMx();mh($('#cpa'))">${p?'المبلغ المطلوب':'كامل المتبقي'}: <b>${mr(mx)}</b></button><label>تاريخ التسديد<input id="cpd" type="date" value="${p?esc(p.d):today()}"></label><div class="cd"><b>التكلفة على العيادة</b><div class="two">${[['cpc','التكلفة','c'],['cpx','التخفيض (اختياري)','dc']].map(([d,l,f])=>{const v=cpV(q.x,k,f);return `<label>${l}<input id="${d}" type="text" inputmode="text" autocomplete="off" data-o="${oth}" data-v="${esc(v)}" value="${esc(v)}" oninput="mh(this);cpUp()"><small class="mut">${v!==''?'= '+money(v)+' د.ع':''}</small></label>`}).join('')}</div><p class="mut">تغيير التكلفة يُحفظ في ملف المريض. الذي يُخصم من الدخل هو المبلغ المدفوع فعلاً بتاريخ دفعه.${p?'':' لتعديل التكلفة فقط اترك المبلغ فارغاً.'}</p></div><div class="fr"><button class="btn" onclick="cpSave('${id}','${k}'${old})">${p?'حفظ التعديل':'حفظ التسديد'}</button><button class="btn s" onclick="closeSheet()">إغلاق</button></div>`)}
 /* يتأكد أن الدفعة لم تتغير من جهاز آخر قبل تعديلها أو حذفها */
 const cpSame=(p,a,d)=>p&&(+p.a||0)===a&&(p.d||'')===d;
 function cpSave(id,k,i,oa,od){
@@ -956,8 +956,12 @@ function delx(id){ask('حذف المصروف؟',()=>{db.exp=db.exp.filter(x=>x.i
 const own=()=>db.docs[0];
 const cfg=()=>Object.assign({cn:'عيادة تبسم',full:'عيادة تبسم لطب وتجميل الأسنان',dl:'د. أنس المهداوي | د. غزوان فلاح',ph:'07769614910',tg:'07729628745'},db.cfg||{});
 const rate=d=>db.rt&&db.rt[d]!=null?+db.rt[d]:30;
-function nr(x){if(!isLb(x.type))return 1;const C=(+(isCo(x.type)?x.costPt:x.cost)||0)-(+x.disc||0),L=ltOf(x);return C>0&&L>0?Math.max(0,(C-L)/C):1}
+/* تكلفة المختبر/الشركة تُخصم بما دُفع لهم فعلاً وبتاريخ دفعه: حدث الدفع للمختبر يحمل l بدل a */
+const enet=e=>(+e.a||0)-(e.l||0);
+/* المتبقي للمختبر/الشركة عن الحالة: يُخصم من حصص الدين عند دفعه */
+const labDue=(x,u)=>Math.min(u,isLb(x.type)?cpL(x).reduce((t,q)=>t+q.r,0):0);
 function split(a,d){
+ if(a<0){const n=split(-a,d);return{inv:-n.inv,a:-n.a,o:-n.o}}
  const inv=a*(db.inv??50)/100;
  if(!d||d===own())return{inv,a:a-inv,o:0};
  const o=Math.min(a-inv,a*rate(d)/100);
@@ -967,9 +971,10 @@ function evs(){
  const o=[];
  db.recs.forEach(x=>{
   if(x.type==='rct')x.ss.forEach(z=>{const a=+z.paid||0;if(a&&z.date)o.push({d:z.date,id:x.id,n:x.name,t:x.type,dr:z.dr,a})});
-  else(x.pays||[{d:x.date,a:+x.paid||0}]).forEach(q=>{if(q.a&&q.d)o.push({d:q.d,id:x.id,n:x.name,t:x.type,dr:x.dr,a:q.a,r:nr(x)})});
+  else(x.pays||[{d:x.date,a:+x.paid||0}]).forEach(q=>{if(q.a&&q.d)o.push({d:q.d,id:x.id,n:x.name,t:x.type,dr:x.dr,a:q.a})});
   let dd=x.dr;if(x.type==='rct')x.ss.forEach(z=>{if(z.rem!=='')dd=z.dr});
-  (x.st||[]).forEach(q=>{const a=+q.a||0;if(a&&q.d)o.push({d:q.d,id:x.id,n:x.name,t:x.type,dr:dd,a,s:1,r:nr(x)})});
+  (x.st||[]).forEach(q=>{const a=+q.a||0;if(a&&q.d)o.push({d:q.d,id:x.id,n:x.name,t:x.type,dr:dd,a,s:1})});
+  if(isLb(x.type))cpL(x).forEach(c=>c.lp.forEach(p=>{const d=p.d||workDate(x);if(d)o.push({d,id:x.id,n:x.name,t:x.type,dr:x.dr,a:0,l:p.a,to:cpNm(c)})}));
  });
  return o.sort((p,q)=>p.d.localeCompare(q.d));
 }
@@ -978,7 +983,7 @@ function pend(){
  db.recs.forEach(x=>{
   const m=debt(x);if(m<=0)return;
   let d=x.dr;if(x.type==='rct')x.ss.forEach(z=>{if(z.rem!=='')d=z.dr});
-  const rt=nr(x),q=split(m*rt,d);s.t+=m;s.lab+=m*(1-rt);s.a+=q.a;s.inv+=q.inv;if(q.o)s.o[d]=(s.o[d]||0)+q.o;
+  const l=labDue(x,m),q=split(m-l,d);s.t+=m;s.lab+=l;s.a+=q.a;s.inv+=q.inv;if(q.o)s.o[d]=(s.o[d]||0)+q.o;
  });
  return s;
 }
@@ -987,34 +992,34 @@ const mr=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 function dyGo(n){const d=new Date((dy||today())+'T12:00:00');d.setDate(d.getDate()+n);dy=d.toISOString().slice(0,10);r()}
 function vInc(){
  if(!dy)dy=today();
- const L=evs().filter(e=>e.d===dy),O=db.docs.slice(1),hl=L.some(e=>e.r!=null&&e.r<1);
+ const L=evs().filter(e=>e.d===dy),O=db.docs.slice(1),hl=L.some(e=>e.l);
  const T={t:0,lab:0,a:0,inv:0,o:{}};
- L.forEach(e=>{const rt=e.r==null?1:e.r,q=split(e.a*rt,e.dr);T.t+=e.a;T.lab+=e.a*(1-rt);T.a+=q.a;T.inv+=q.inv;if(q.o)T.o[e.dr]=(T.o[e.dr]||0)+q.o});
+ L.forEach(e=>{const q=split(enet(e),e.dr);T.t+=e.a;T.lab+=(e.l||0);T.a+=q.a;T.inv+=q.inv;if(q.o)T.o[e.dr]=(T.o[e.dr]||0)+q.o});
  const oth=Object.keys(T.o).filter(n=>!O.includes(n));
  const OD=O.concat(oth);
  const P=pend();
- const last={};L.forEach((e,i)=>last[e.id]=i);
- const rmn=id=>{const x=db.recs.find(r=>r.id===id);if(!x)return null;const m=debt(x);let d=x.dr;if(x.type==='rct')x.ss.forEach(z=>{if(z.rem!=='')d=z.dr});const rt=nr(x);return{m,q:split(m*rt,d),lab:m*(1-rt)}};
+ const last={};L.forEach((e,i)=>{if(!e.l)last[e.id]=i});
+ const rmn=id=>{const x=db.recs.find(r=>r.id===id);if(!x)return null;const m=debt(x);let d=x.dr;if(x.type==='rct')x.ss.forEach(z=>{if(z.rem!=='')d=z.dr});const l=labDue(x,m);return{m,q:split(m-l,d),lab:l}};
  const card=(l,v,c)=>`<div class="sc${c?' '+c:''}"><span>${l}</span><b>${mr(v)}</b><small>د.ع</small></div>`;
  const wk=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][new Date(dy+'T12:00:00').getDay()];
  return `<h2>قائمة الدخل اليومي</h2>
 <div class="cd dn"><button class="sm" onclick="dyGo(-1)">› اليوم السابق</button><label>التاريخ<input type="date" value="${dy}" onchange="dy=this.value||today();r()"></label><button class="sm" onclick="dyGo(1)">اليوم التالي ‹</button><button class="sm" onclick="dy=today();r()">اليوم</button></div>
-<h4>${wk} ${dy} — ${L.length} دفعة</h4>
-<div class="sg">${card('إجمالي دخل اليوم',T.t,'t')}${hl?card('تكلفة المختبر/الشركة',T.lab):''}${card('الدخل النهائي لـ '+esc(own()),T.a,'a')}${OD.map(n=>card('الدخل النهائي لـ '+esc(n),T.o[n]||0)).join('')}${card('الدخل النهائي للمستثمر',T.inv,'i')}</div>
-<div class="tw"><table><thead><tr><th>المريض</th><th>القسم</th><th>الطبيب</th><th>المبلغ</th>${hl?'<th>تكلفة المختبر/الشركة</th>':''}<th>${esc(own())}</th><th>الطبيب الآخر</th><th>المستثمر</th><th>المتبقي على المريض</th><th></th></tr></thead><tbody>${L.map((e,i)=>{const rt=e.r==null?1:e.r,q=split(e.a*rt,e.dr),rm=last[e.id]===i?rmn(e.id):null;return `<tr><td>${esc(e.n)}${e.t==='old'?' (تسديد دين سابق)':e.s?' (تسديد)':''}</td><td>${TL[e.t].replace('مرضى ','')}</td><td>${esc(e.dr||own())}</td><td>${mr(e.a)}</td>${hl?`<td>${mr(e.a*(1-rt))}</td>`:''}<td>${mr(q.a)}</td><td>${mr(q.o)}</td><td>${mr(q.inv)}</td><td class="${rm&&rm.m>0?'dg':''}">${rm?mr(rm.m):'—'}</td><td>${wpl(e)}</td></tr>`}).join('')||`<tr><td colspan="${9+(hl?1:0)}" class="em">لا دفعات في هذا اليوم.</td></tr>`}${L.length?`<tr class="tot"><td colspan="3">المجموع</td><td>${mr(T.t)}</td>${hl?`<td>${mr(T.lab)}</td>`:''}<td>${mr(T.a)}</td><td>${mr(Object.values(T.o).reduce((x,y)=>x+y,0))}</td><td>${mr(T.inv)}</td><td></td><td></td></tr>`:''}</tbody></table></div>
+<h4>${wk} ${dy} — ${L.filter(e=>!e.l).length} دفعة</h4>
+<div class="sg">${card('إجمالي دخل اليوم',T.t,'t')}${hl?card('المدفوع للمختبر/الشركة',T.lab):''}${card('الدخل النهائي لـ '+esc(own()),T.a,'a')}${OD.map(n=>card('الدخل النهائي لـ '+esc(n),T.o[n]||0)).join('')}${card('الدخل النهائي للمستثمر',T.inv,'i')}</div>
+<div class="tw"><table><thead><tr><th>المريض</th><th>القسم</th><th>الطبيب</th><th>المبلغ</th>${hl?'<th>المدفوع للمختبر/الشركة</th>':''}<th>${esc(own())}</th><th>الطبيب الآخر</th><th>المستثمر</th><th>المتبقي على المريض</th><th></th></tr></thead><tbody>${L.map((e,i)=>{const q=split(enet(e),e.dr),rm=last[e.id]===i?rmn(e.id):null;return `<tr><td>${esc(e.n)}${e.l?' (دفع إلى '+esc(e.to)+')':e.t==='old'?' (تسديد دين سابق)':e.s?' (تسديد)':''}</td><td>${TL[e.t].replace('مرضى ','')}</td><td>${esc(e.dr||own())}</td><td>${e.l?'—':mr(e.a)}</td>${hl?`<td>${mr((e.l||0))}</td>`:''}<td>${mr(q.a)}</td><td>${mr(q.o)}</td><td>${mr(q.inv)}</td><td class="${rm&&rm.m>0?'dg':''}">${rm?mr(rm.m):'—'}</td><td>${wpl(e)}</td></tr>`}).join('')||`<tr><td colspan="${9+(hl?1:0)}" class="em">لا دفعات في هذا اليوم.</td></tr>`}${L.length?`<tr class="tot"><td colspan="3">المجموع</td><td>${mr(T.t)}</td>${hl?`<td>${mr(T.lab)}</td>`:''}<td>${mr(T.a)}</td><td>${mr(Object.values(T.o).reduce((x,y)=>x+y,0))}</td><td>${mr(T.inv)}</td><td></td><td></td></tr>`:''}</tbody></table></div>
 <div class="cd"><b>حصص المتبقي على كل المرضى عند تسديد الديون</b><p class="mut">إجمالي المتبقي ${mr(P.t)}</p><p>${esc(own())}: <b>${mr(P.a)}</b>${O.concat(Object.keys(P.o).filter(n=>!O.includes(n))).map(n=>`، ${esc(n)}: <b>${mr(P.o[n]||0)}</b>`).join('')}، المستثمر: <b>${mr(P.inv)}</b>${P.lab>0?`، المختبر/الشركة: <b>${mr(P.lab)}</b>`:''}</p></div>
 ${vIncF()}
-<div class="cd"><b>النسب</b><div class="th"><label>المستثمر %<input type="number" value="${db.inv}" onchange="db.inv=+this.value;save();r()"></label>${O.map((n,i)=>`<label>${esc(n)} %<input type="number" value="${rate(n)}" onchange="setRt(${i+1},this.value)"></label>`).join('')}</div><p class="mut">${esc(own())} يأخذ الباقي بعد المستثمر والطبيب المعالج، وإن عالج بنفسه يأخذ ${100-db.inv}%. تُحسب النسب من المبالغ المدفوعة بتاريخ كل دفعة. وفي التغليفات والجسور تُخصم تكلفة المختبر/الشركة قبل التوزيع.</p></div>`}
+<div class="cd"><b>النسب</b><div class="th"><label>المستثمر %<input type="number" value="${db.inv}" onchange="db.inv=+this.value;save();r()"></label>${O.map((n,i)=>`<label>${esc(n)} %<input type="number" value="${rate(n)}" onchange="setRt(${i+1},this.value)"></label>`).join('')}</div><p class="mut">${esc(own())} يأخذ الباقي بعد المستثمر والطبيب المعالج، وإن عالج بنفسه يأخذ ${100-db.inv}%. تُحسب النسب من المبالغ المدفوعة بتاريخ كل دفعة. وما يُدفع للمختبر أو الشركة يُخصم من الدخل بالمبلغ المدفوع فعلاً وبتاريخ دفعه.</p></div>`}
 function mWa(){
  const L=evs().filter(e=>e.d.slice(0,7)===mo),O=db.docs.slice(1);
  const t=mSum(L,mo),ser=mSer(),chw=v=>{const c=v[5],p=v[4];return p>0?' ('+(c>=p?'▲ +':'▼ ')+(((c-p)/p)*100).toFixed(1)+'%)':''};
- const m='*الملخص الشهري - '+cfg().cn+'*\nالشهر: '+mo+'\n\nإجمالي الدخل: '+money(t.t)+' د.ع'+(t.lab>0?'\nتكلفة المختبر/الشركة: '+money(t.lab)+' د.ع':'')+'\nالمشتريات والمصاريف: '+money(t.x)+' د.ع'+(t.xe>0?'\nإيرادات إضافية للمستثمر (خارج النظام): '+money(t.xe)+' د.ع':'')+'\n\n*الصافي بعد المصاريف:*\n'+t.od.map(n=>n+': '+money(t.o[n]||0)+' د.ع'+chw(ser.map(z=>z.t.o[n]||0))+'\n').join('')+own()+': '+money(t.an)+' د.ع'+chw(ser.map(z=>z.t.an))+'\nالمستثمر: '+money(t.in)+' د.ع'+chw(ser.map(z=>z.t.in))+'\n\n(النسبة المئوية: التغيّر عن الشهر السابق)';
+ const m='*الملخص الشهري - '+cfg().cn+'*\nالشهر: '+mo+'\n\nإجمالي الدخل: '+money(t.t)+' د.ع'+(t.lab>0?'\nالمدفوع للمختبر/الشركة: '+money(t.lab)+' د.ع':'')+'\nالمشتريات والمصاريف: '+money(t.x)+' د.ع'+(t.xe>0?'\nإيرادات إضافية للمستثمر (خارج النظام): '+money(t.xe)+' د.ع':'')+'\n\n*الصافي بعد المصاريف:*\n'+t.od.map(n=>n+': '+money(t.o[n]||0)+' د.ع'+chw(ser.map(z=>z.t.o[n]||0))+'\n').join('')+own()+': '+money(t.an)+' د.ع'+chw(ser.map(z=>z.t.an))+'\nالمستثمر: '+money(t.in)+' د.ع'+chw(ser.map(z=>z.t.in))+'\n\n(النسبة المئوية: التغيّر عن الشهر السابق)';
  const ph=($('#mph').value||'').trim();db.mph=ph;save();
  const a=document.createElement('a');a.href=ph?waLink(ph,m):'https://wa.me/?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
 }
 function mSum(L,mm){mm=mm||mo;
  const O=db.docs.slice(1),T={t:0,lab:0,a:0,inv:0,o:{}};
- L.forEach(e=>{const rt=e.r==null?1:e.r,q=split(e.a*rt,e.dr);T.t+=e.a;T.lab+=e.a*(1-rt);T.a+=q.a;T.inv+=q.inv;if(q.o)T.o[e.dr]=(T.o[e.dr]||0)+q.o});
+ L.forEach(e=>{const q=split(enet(e),e.dr);T.t+=e.a;T.lab+=(e.l||0);T.a+=q.a;T.inv+=q.inv;if(q.o)T.o[e.dr]=(T.o[e.dr]||0)+q.o});
  const x=db.exp.filter(q=>q.d.slice(0,7)===mm).reduce((t,q)=>t+(+q.a||0),0);
  const ip=(db.inv??50)/100,xi=x*ip,xa=x-xi;
  const xe=(db.xin||[]).filter(q=>q.d&&q.d.slice(0,7)===mm).reduce((t,q)=>t+(+q.a||0),0);
@@ -1036,7 +1041,7 @@ function vMon(){
  const gauges=gd.map(n=>gauge('الطبيب: '+esc(n),ser.map(z=>z.t.o[n]||0),ms)).join('')+gauge(esc(own()),ser.map(z=>z.t.an),ms,'a')+gauge('المستثمر',ser.map(z=>z.t.in),ms,'i')+gauge('إجمالي الدخل',ser.map(z=>z.t.t),ms,'t');
  const card=(l,v,c)=>`<div class="sc${c?' '+c:''}"><span>${l}</span><b>${mr(v)}</b><small>د.ع</small></div>`;
  return `<h2>الملخص الشهري والسنوي</h2>${mBar()}${mYear()}<h3 id="mdt" style="margin-top:14px">📁 تقرير ${mLb(mo)}</h3><label>الشهر<input type="month" value="${mo}" onchange="mo=this.value||mo;r()"></label>
-<div class="sg">${card('إجمالي دخل الشهر',t.t,'t')}${t.lab>0?card('تكلفة المختبر/الشركة',t.lab):''}${card('المشتريات والمصاريف',t.x)}${t.xe>0?card('إيرادات إضافية للمستثمر',t.xe,'i'):''}</div>
+<div class="sg">${card('إجمالي دخل الشهر',t.t,'t')}${t.lab>0?card('المدفوع للمختبر/الشركة',t.lab):''}${card('المشتريات والمصاريف',t.x)}${t.xe>0?card('إيرادات إضافية للمستثمر',t.xe,'i'):''}</div>
 <h4>الصافي بعد خصم المشتريات والمصاريف</h4>
 <div class="sg">${t.od.map(n=>card('الطبيب الآخر: '+esc(n),t.o[n]||0)).join('')}${card('نسبة '+esc(own()),t.an,'a')}${card('نسبة المستثمر',t.in,'i')}</div>
 <h4>مصاريف ${mLb(mo)}</h4><button class="btn" onclick="xpBox('${mo}')">➕ إضافة مصروف</button>${xpT(mo)}
@@ -1157,7 +1162,7 @@ async function mkZip(m){
  const csv=a=>'\ufeff'+a.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
  z.file('clinic-data.json',JSON.stringify(c));
  z.file('patients.csv',csv([['الاسم','الهاتف','القسم','تاريخ العمل','الطبيب','التكلفة','المدفوع','الدين']].concat(db.recs.map(x=>[x.name,x.phone,TL[x.type],workDate(x),tdr(x),(x.type==='imp'||x.type==='ortho')?x.costPt:x.cost,paid(x),debt(x)]))));
- z.file('payments.csv',csv([['التاريخ','المريض','القسم','الطبيب','المبلغ']].concat(evs().map(e=>[e.d,e.n,TL[e.t],e.dr||own(),e.a]))));
+ z.file('payments.csv',csv([['التاريخ','المريض','القسم','الطبيب','المبلغ']].concat(evs().filter(e=>!e.l).map(e=>[e.d,e.n,TL[e.t],e.dr||own(),e.a]))));
  z.file('expenses.csv',csv([['التاريخ','المصروف','المبلغ']].concat(db.exp.map(e=>[e.d,e.n,e.a]))));
  z.file('README.txt','أرشيف عيادة - شهر '+m+'\nتاريخ الإنشاء: '+today()+'\nلاستعادة البيانات: قسم تعديل وتطوير النظام ثم استعادة من ملف، واختر هذا الملف المضغوط.\nclinic-data.json يحوي كل المعلومات والصور، والملفات csv للاطلاع في Excel.');
  return z.generateAsync({type:'blob',compression:'DEFLATE'});
@@ -1567,7 +1572,7 @@ const moreB=(n,fn)=>n>lim?`<button class="btn s" onclick="lim+=200;${fn}">عرض
 const fChips=(k,g)=>{const M=g.ms.slice().reverse();return M.slice(0,3).map(m=>`<button type="button" class="ptc fc" onclick="event.stopPropagation();fq='';${fJs(k,{y:m.slice(0,4),m})}">📁 ${mLb(m)}</button>`).join('')+(M.length>3?`<span class="ptc">+${M.length-3}</span>`:'')+(g.imp?`<button type="button" class="ptc fc" onclick="event.stopPropagation();fq='';${fJs(k,{imp:1})}">📥 مستورد</button>`:'')};
 
 /* الدخل حسب الأشهر والسنوات */
-function sumE(L){const T={n:L.length,t:0,lab:0,a:0,o:0,inv:0};L.forEach(e=>{const rt=e.r==null?1:e.r,q=split(e.a*rt,e.dr);T.t+=e.a;T.lab+=e.a*(1-rt);T.a+=q.a;T.o+=q.o||0;T.inv+=q.inv});return T}
+function sumE(L){const T={n:L.filter(e=>!e.l).length,t:0,lab:0,a:0,o:0,inv:0};L.forEach(e=>{const q=split(enet(e),e.dr);T.t+=e.a;T.lab+=(e.l||0);T.a+=q.a;T.o+=q.o||0;T.inv+=q.inv});return T}
 function vIncF(){
  FS.inc=FS.inc||curF();const s=FS.inc,A=evs(),L=A.filter(e=>fIn([e.d.slice(0,7)],s)),k=s.m?10:7,G={};L.forEach(e=>{const d=e.d.slice(0,k);(G[d]=G[d]||[]).push(e)});
  const row=(l,T,c,x)=>`<tr${c||''}><td>${l}</td><td>${T.n}</td><td><b>${mr(T.t)}</b></td><td>${mr(T.lab)}</td><td>${mr(T.a)}</td><td>${mr(T.o)}</td><td>${mr(T.inv)}</td></tr>`;
@@ -1834,11 +1839,11 @@ ${F.map((f,i)=>`<div class="cd"><div class="row"><div><b>${esc(f.l)}</b> <small 
 /* تقرير المستثمر */
 function rpBuild(names){
  const m=mo,L=evs().filter(e=>e.d.slice(0,7)===m),t=mSum(L,m),ser=mSer(),ip=db.inv??50;
- const days={};L.forEach(e=>{const rt=e.r==null?1:e.r,q=split(e.a*rt,e.dr),g=days[e.d]=days[e.d]||{n:0,t:0,l:0,i:0};g.n++;g.t+=e.a;g.l+=e.a*(1-rt);g.i+=q.inv});
+ const days={};L.forEach(e=>{const q=split(enet(e),e.dr),g=days[e.d]=days[e.d]||{n:0,t:0,l:0,i:0};g.n+=e.l?0:1;g.t+=e.a;g.l+=(e.l||0);g.i+=q.inv});
  const dk=Object.keys(days).sort();
  const drows=dk.map(k=>`<tr><td>${k}</td><td>${days[k].n}</td><td>${mr(days[k].t)}</td><td>${mr(days[k].l)}</td><td>${mr(days[k].i)}</td></tr>`);
  const dfoot=`<tr class="f"><td>الإجمالي</td><td>${L.length}</td><td>${mr(t.t)}</td><td>${mr(t.lab)}</td><td>${mr(t.gi-t.xe)}</td></tr>`;
- const A=[];db.recs.forEach(x=>{const u=dueOf(x);if(u<=0)return;const rt=nr(x),q=split(u*rt,caseDoc(x));A.push({x,u,i:q.inv})});A.sort((a,b)=>b.u-a.u);
+ const A=[];db.recs.forEach(x=>{const u=dueOf(x);if(u<=0)return;const q=split(u-labDue(x,u),caseDoc(x));A.push({x,u,i:q.inv})});A.sort((a,b)=>b.u-a.u);
  const DT=A.reduce((a,e)=>a+e.u,0),DI=A.reduce((a,e)=>a+e.i,0);
  const brows=A.map((e,k)=>`<tr><td>${k+1}</td><td>${names?esc(e.x.name):'—'}</td><td>${TL[e.x.type].replace('مرضى ','')}</td><td>${mr(e.u)}</td><td>${mr(e.i)}</td></tr>`);
  const bfoot=`<tr class="f"><td colspan="3">الإجمالي</td><td>${mr(DT)}</td><td>${mr(DI)}</td></tr>`;
@@ -1852,9 +1857,9 @@ function rpBuild(names){
  const tbl=(h,rows,foot)=>`<table class="rpt"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${h.length}" class="e">لا توجد بيانات</td></tr>`}${foot||''}</tbody></table>`;
  const chunk=(tt,h,rows,foot,per)=>{const n=Math.max(1,Math.ceil(rows.length/per));return Array.from({length:n},(_,i)=>head(tt+(n>1?' ('+(i+1)+'/'+n+')':''))+tbl(h,rows.slice(i*per,(i+1)*per),i===n-1?foot:''))};
  const c=(l,v,x)=>`<div class="rpk${x?' '+x:''}"><span>${l}</span><b>${mr(v)}</b><small>د.ع</small></div>`;
- const p1=head('الملخص الشهري')+`<div class="rpg">${c('إجمالي دخل الشهر',t.t)}${t.lab>0?c('تكلفة المختبر/الشركة',t.lab):''}${t.xe>0?c('إيرادات إضافية (خارج النظام)',t.xe):''}${c('حصة المستثمر قبل المصاريف',t.gi)}${c('حصته من المشتريات والمصاريف ('+ip+'%)',t.xi)}${c('صافي المستثمر',t.in,'n')}</div><div class="rpd ${cc}">${ch}</div><h4>صافي المستثمر في آخر 6 أشهر</h4><div class="rpb">${ser.map((z,i)=>`<div><span>${mr(z.t.in)}</span><i class="${i===5?'cu':''}" style="height:${Math.max(4,Math.round(Math.abs(z.t.in)/mx*150))}px"></i><em>${z.m}</em></div>`).join('')}</div><h4>الديون المستحقة على المرضى (عن العمل المنجز)</h4><div class="rpg">${c('إجمالي الديون',DT)}${c('حصة المستثمر منها عند التسديد',DI,'n')}</div><p class="rpm">الأرقام بالدينار العراقي. المشتريات والمصاريف تُوزَّع بين المدير والمستثمر بنسبة ${100-ip}% و${ip}%. تقرير للاطلاع فقط.</p>`;
+ const p1=head('الملخص الشهري')+`<div class="rpg">${c('إجمالي دخل الشهر',t.t)}${t.lab>0?c('المدفوع للمختبر/الشركة',t.lab):''}${t.xe>0?c('إيرادات إضافية (خارج النظام)',t.xe):''}${c('حصة المستثمر قبل المصاريف',t.gi)}${c('حصته من المشتريات والمصاريف ('+ip+'%)',t.xi)}${c('صافي المستثمر',t.in,'n')}</div><div class="rpd ${cc}">${ch}</div><h4>صافي المستثمر في آخر 6 أشهر</h4><div class="rpb">${ser.map((z,i)=>`<div><span>${mr(z.t.in)}</span><i class="${i===5?'cu':''}" style="height:${Math.max(4,Math.round(Math.abs(z.t.in)/mx*150))}px"></i><em>${z.m}</em></div>`).join('')}</div><h4>الديون المستحقة على المرضى (عن العمل المنجز)</h4><div class="rpg">${c('إجمالي الديون',DT)}${c('حصة المستثمر منها عند التسديد',DI,'n')}</div><p class="rpm">الأرقام بالدينار العراقي. المشتريات والمصاريف تُوزَّع بين المدير والمستثمر بنسبة ${100-ip}% و${ip}%. تقرير للاطلاع فقط.</p>`;
  const pages=[p1].concat(
-  chunk('الدخل اليومي',['التاريخ','عدد الدفعات','إجمالي الدخل','تكلفة المختبر/الشركة','حصة المستثمر'],drows,dfoot,24),
+  chunk('الدخل اليومي',['التاريخ','عدد الدفعات','إجمالي الدخل','المدفوع للمختبر/الشركة','حصة المستثمر'],drows,dfoot,24),
   chunk('ديون المرضى',['#','المريض','القسم','الدين','حصة المستثمر'],brows,bfoot,24),
   chunk('المشتريات والمصاريف',['التاريخ','المصروف','المبلغ','حصة المستثمر'],xrows,xfoot,24));
  return pages.map((h,i)=>`<div class="rp">${h}<div class="rpf">صفحة ${i+1} من ${pages.length} · أُنشئ بتاريخ ${today()}</div></div>`);
@@ -2437,7 +2442,7 @@ function rcMnu(id){const x=db.recs.find(q=>q.id===id);if(!x)return;
 if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('#nav').offsetHeight;if(h)document.documentElement.style.setProperty('--nh',h+'px')}).observe($('#nav'));
 
 /* التحديث التلقائي */
-const APPV='2026.12.31-4';let upT=Date.now();
+const APPV='2026.12.31-5';let upT=Date.now();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{})}
 async function upChk(){
  if(!navigator.onLine||location.protocol!=='https:')return;
