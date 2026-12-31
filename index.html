@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عيادة تَبسم">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-version" content="2026.12.31-2">
+<meta name="app-version" content="2026.12.31-3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عيادة تَبسم</title>
 <meta name="theme-color" content="#0E6B73">
@@ -856,8 +856,8 @@ function cpWa(q,p){
 function cpBox(id,k,i){
  const q=cpGet(id,k);if(!q)return toast('هذه الحالة غير موجودة');
  const p=i==null?null:q.lp.find(z=>z.i===i);if(i!=null&&!p)return toast('هذا التسديد محذوف');
- const mx=q.r+(p?p.a:0),old=p?`,${i},${p.a},'${esc(p.d)}'`:'';
- sheet(`<h3>${p?'تعديل التسديد':'إضافة تسديد'}</h3><p><b>${esc(q.x.name)}</b> - ${cpSv(q)}<br>${esc(cpNm(q))}</p><p class="mut">التكلفة ${mr(q.c)} | المسدد ${mr(q.p)} | المتبقي ${mr(q.r)}</p><label>المبلغ (د.ع)<input id="cpa" type="text" inputmode="text" autocomplete="off" placeholder="مثال: 25000 أو 25 ألف" value="${p?p.a:''}" oninput="mh(this)"><small class="mut">${p?'= '+money(p.a)+' د.ع':''}</small></label>${mx>0?`<button type="button" class="sm" style="min-height:44px" onclick="$('#cpa').value='${mx}';mh($('#cpa'))">كامل المتبقي: ${mr(mx)}</button>`:''}<label>تاريخ التسديد<input id="cpd" type="date" value="${p?esc(p.d):today()}"></label><div class="fr"><button class="btn" onclick="cpSave('${id}','${k}'${old})">${p?'حفظ التعديل':'حفظ التسديد'}</button><button class="btn s" onclick="closeSheet()">إغلاق</button></div>`)}
+ const mx=Math.max(0,q.c-q.p+(p?p.a:0)),old=p?`,${i},${p.a},'${esc(p.d)}'`:'';
+ sheet(`<h3>${p?'تعديل التسديد':'إضافة تسديد'}</h3><p><b>${esc(q.x.name)}</b> - ${cpSv(q)}<br>${esc(cpNm(q))}</p><p class="mut">التكلفة ${mr(q.c)} | المسدد ${mr(q.p)} | المتبقي ${mr(q.r)}</p><label>المبلغ (د.ع)<input id="cpa" type="text" inputmode="text" autocomplete="off" placeholder="مثال: 25000 أو 25 ألف" value="${p?p.a:''}" oninput="mh(this)"><small class="mut">${p?'= '+money(p.a)+' د.ع':''}</small></label>${mx>0?`<button type="button" class="sm" style="min-height:44px" onclick="$('#cpa').value='${mx}';mh($('#cpa'))">${p?'المبلغ المطلوب':'كامل المتبقي'}: ${mr(mx)}</button>`:''}<label>تاريخ التسديد<input id="cpd" type="date" value="${p?esc(p.d):today()}"></label><div class="fr"><button class="btn" onclick="cpSave('${id}','${k}'${old})">${p?'حفظ التعديل':'حفظ التسديد'}</button><button class="btn s" onclick="closeSheet()">إغلاق</button></div>`)}
 /* يتأكد أن الدفعة لم تتغير من جهاز آخر قبل تعديلها أو حذفها */
 const cpSame=(p,a,d)=>p&&(+p.a||0)===a&&(p.d||'')===d;
 function cpSave(id,k,i,oa,od){
@@ -879,7 +879,7 @@ function vCDebt(){
  FS.cdebt=FS.cdebt||{all:1};const fs=FS.cdebt,ALL=db.recs.flatMap(cpL),BM=[];
  db.recs.forEach(x=>{if(cpL(x).length)BM.push([cpWm(x)])});
  const C=ALL.filter(q=>fIn([cpWm(q.x)],fs)).sort((p,q)=>(workDate(q.x)||'').localeCompare(workDate(p.x)||'')),G={};
- C.forEach(q=>{const g=G[q.t+'|'+q.n]=G[q.t+'|'+q.n]||{k:q.t,n:q.n,c:0,p:0,r:0,cs:0};g.c+=q.c;g.p+=q.p;g.r+=q.r;g.cs++});
+ C.forEach(q=>{const g=G[q.t+'|'+q.n]=G[q.t+'|'+q.n]||{k:q.t,n:q.n,c:0,p:0,r:0,cs:0};g.c+=q.c;g.p+=q.p;g.r+=q.r;g.o=(g.o||0)+Math.max(0,q.p-q.c);g.cs++});
  const a=Object.values(G).sort((p,q)=>q.r-p.r||q.c-p.c),S=(L,k)=>L.reduce((t,g)=>t+g[k],0),T=S(a,'r'),TL2=S(a.filter(g=>g.k==='مختبر'),'r');
  const card=(l,v,c)=>`<div class="sc${c?' '+c:''}"><span>${l}</span><b>${mr(v)}</b><small>د.ع</small></div>`;
  /* سجل التسديدات يُفلتر بتاريخ التسديد نفسه، لا بتاريخ الحالة */
@@ -889,7 +889,7 @@ function vCDebt(){
  const P=ALL.filter(by).flatMap(q=>q.lp.map(p=>({q,p}))).filter(e=>fIn([okM(e.p.d)?e.p.d.slice(0,7):'0000-00'],fs)).sort((m,n)=>n.p.d.localeCompare(m.p.d));
  const bt=(k,v,t)=>`<button type="button" class="fd${CP[k]===v?' on':''}" aria-pressed="${CP[k]===v}" onclick="cpSet('${k}','${v}')">${t}</button>`;
  const key=q=>cpNx(q.x.name+' '+cpNm(q));
- const csR=l=>l.map(q=>`<div class="cd" data-cp="${key(q)}"><div class="row"><b>${esc(q.x.name)}</b>${q.r>0?`<span class="dg">متبقٍ ${mr(q.r)}</span>`:'<span class="cpk">✓ مسدد بالكامل</span>'}</div><p class="mut" style="margin:2px 0 6px">${esc(cpNm(q))} - ${cpSv(q)}${workDate(q.x)?' - '+esc(workDate(q.x)):''}</p><div class="cpt"><span>التكلفة<b>${mr(q.c)}</b></span><span>المسدد<b>${mr(q.p)}</b></span><span>المتبقي<b>${mr(q.r)}</b></span></div>${q.lp.map((p,j)=>`<div class="cpr"><span><b>${mr(p.a)}</b> <small class="mut">الدفعة ${j+1} - ${esc(p.d)||'بدون تاريخ'}</small></span>${cpBtns(q,p)}</div>`).join('')||'<p class="mut">لا تسديدات بعد.</p>'}${q.r>0?`<button class="btn s" style="width:100%;margin-top:8px" onclick="cpBox('${q.x.id}','${q.k}')">➕ إضافة تسديد</button>`:''}</div>`).join(''),csC=l=>l.length===1?'حالة واحدة':l.length===2?'حالتان':l.length<11?l.length+' حالات':l.length+' حالة',csV=l=>{const v=S(l,'r');return v>0?`<span class="dg">متبقٍ ${mr(v)}</span>`:'✓ مسدد'};
+ const csR=l=>l.map(q=>`<div class="cd" data-cp="${key(q)}"><div class="row"><b>${esc(q.x.name)}</b>${q.r>0?`<span class="dg">متبقٍ ${mr(q.r)}</span>`:q.p>q.c?`<span class="dg">⚠ مدفوع زيادة ${mr(q.p-q.c)}</span>`:'<span class="cpk">✓ مسدد بالكامل</span>'}</div><p class="mut" style="margin:2px 0 6px">${esc(cpNm(q))} - ${cpSv(q)}${workDate(q.x)?' - '+esc(workDate(q.x)):''}</p><div class="cpt"><span>التكلفة<b>${mr(q.c)}</b></span><span>المسدد<b>${mr(q.p)}</b></span><span>المتبقي<b>${mr(q.r)}</b></span></div>${q.lp.map((p,j)=>`<div class="cpr"><span><b>${mr(p.a)}</b> <small class="mut">الدفعة ${j+1} - ${esc(p.d)||'بدون تاريخ'}</small></span>${cpBtns(q,p)}</div>`).join('')||'<p class="mut">لا تسديدات بعد.</p>'}${q.r>0?`<button class="btn s" style="width:100%;margin-top:8px" onclick="cpBox('${q.x.id}','${q.k}')">➕ إضافة تسديد</button>`:''}</div>`).join(''),csC=l=>l.length===1?'حالة واحدة':l.length===2?'حالتان':l.length<11?l.length+' حالات':l.length+' حالة',csV=l=>{const v=S(l,'r');return v>0?`<span class="dg">متبقٍ ${mr(v)}</span>`:'✓ مسدد'};
  const cases=folds('c',V,q=>cpWm(q.x),csC,csV,csR)||'<div class="cd em">لا توجد حالات هنا.</div>';
  const lgR=l=>l.map(({q,p})=>`<div class="cd" data-cp="${key(q)}"><div class="row"><b>${mr(p.a)} د.ع</b><span class="mut">${esc(p.d)||'بدون تاريخ'}</span></div><p style="margin:2px 0 6px">${esc(cpNm(q))}<br><small class="mut">المريض: ${esc(q.x.name)} - ${cpSv(q)}</small></p>${cpBtns(q,p)}</div>`).join('');
  const log=(P.length?`<div class="hero"><b>${mr(P.reduce((t,e)=>t+e.p.a,0))}</b><span>مجموع ${P.length} تسديد</span></div>`:'')+(folds('cl',P,e=>e.p.d,l=>l.length===1?'تسديد واحد':l.length===2?'تسديدان':l.length<11?l.length+' تسديدات':l.length+' تسديداً',l=>mr(l.reduce((t,e)=>t+e.p.a,0)),lgR)||'<div class="cd em">لا تسديدات في هذه الفترة.</div>');
@@ -899,7 +899,7 @@ function vCDebt(){
 ${fBar('cdebt',BM,{all:['كل الحالات',BM.length]})}
 <h3 style="margin-top:14px">${fs.all?'كل الحالات':'📁 '+fLb(fs)}</h3>
 <div class="sg">${card('إجمالي المتبقي للجميع',T,'t')}${card('المسدد',S(a,'p'))}${card('المتبقي للمختبرات',TL2)}${card('المتبقي للشركات',T-TL2)}</div>
-<div class="tw"><table><thead><tr><th>الجهة</th><th>النوع</th><th>الحالات</th><th>التكلفة</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>${a.map(g=>`<tr><td><b>${esc(g.n)}</b></td><td>${g.k}</td><td>${g.cs}</td><td>${mr(g.c)}</td><td>${mr(g.p)}</td><td${g.r>0?' class="dg"':''}>${mr(g.r)}</td></tr>`).join('')||'<tr><td colspan="6" class="em">لا توجد حسابات للمختبرات أو الشركات.</td></tr>'}${a.length>1?`<tr class="tot"><td colspan="3">الإجمالي</td><td>${mr(S(a,'c'))}</td><td>${mr(S(a,'p'))}</td><td>${mr(T)}</td></tr>`:''}</tbody></table></div>
+<div class="tw"><table><thead><tr><th>الجهة</th><th>النوع</th><th>الحالات</th><th>التكلفة</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>${a.map(g=>`<tr><td><b>${esc(g.n)}</b></td><td>${g.k}</td><td>${g.cs}</td><td>${mr(g.c)}</td><td>${mr(g.p)}</td><td${g.r>0?' class="dg"':''}>${mr(g.r)}${g.o>0?`<br><small class="dg">⚠ مدفوع زيادة ${mr(g.o)}</small>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="em">لا توجد حسابات للمختبرات أو الشركات.</td></tr>'}${a.length>1?`<tr class="tot"><td colspan="3">الإجمالي</td><td>${mr(S(a,'c'))}</td><td>${mr(S(a,'p'))}</td><td>${mr(T)}</td></tr>`:''}</tbody></table></div>
 <h3 style="margin-top:18px">تسديدات المختبرات والشركات</h3>
 <div class="fr">${bt('v','c','حسب الحالة')}${bt('v','l','سجل التسديدات')}</div>
 ${CP.v==='c'?`<div class="fr">${bt('f','all','الكل')}${bt('f','due','عليها متبقٍ')}${bt('f','ok','مسددة')}</div>`:'<p class="mut">مرتّبة حسب تاريخ التسديد.</p>'}
@@ -2426,7 +2426,7 @@ function rcMnu(id){const x=db.recs.find(q=>q.id===id);if(!x)return;
 if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('#nav').offsetHeight;if(h)document.documentElement.style.setProperty('--nh',h+'px')}).observe($('#nav'));
 
 /* التحديث التلقائي */
-const APPV='2026.12.31-2';let upT=Date.now();
+const APPV='2026.12.31-3';let upT=Date.now();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{})}
 async function upChk(){
  if(!navigator.onLine||location.protocol!=='https:')return;
