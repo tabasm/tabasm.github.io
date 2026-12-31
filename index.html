@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عيادة تَبسم">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="app-version" content="2026.12.31-5">
+<meta name="app-version" content="2027.01.01-1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>عيادة تَبسم</title>
 <meta name="theme-color" content="#0E6B73">
@@ -1025,7 +1025,15 @@ function mSum(L,mm){mm=mm||mo;
  const xe=(db.xin||[]).filter(q=>q.d&&q.d.slice(0,7)===mm).reduce((t,q)=>t+(+q.a||0),0);
  return{t:T.t,lab:T.lab,x,xi,xa,xe,o:T.o,od:O.concat(Object.keys(T.o).filter(n=>!O.includes(n))),ga:T.a,gi:T.inv+xe,an:T.a-xa,in:T.inv+xe-xi};
 }
-function addXin(){const d=$('#xid').value,a=+pm($('#xia').value);if(!d||!a)return toast('اكتب التاريخ والمبلغ');db.xin=db.xin||[];db.xin.push({id:uid(),d,a,_t:Date.now()});mo=d.slice(0,7);save();r();toast('أُضيف المبلغ إلى دخل المستثمر')}
+/* سجل الإيرادات الإضافية: كل الأشهر، مع التعديل والحذف */
+const xnC=l=>l.length===1?'مبلغ واحد':l.length===2?'مبلغان':l.length<11?l.length+' مبالغ':l.length+' مبلغاً';
+const xnR=l=>l.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(q=>`<div class="cpr"><span><b class="xpv">${money(q.a)}</b> <small class="mut">${esc(q.d)}</small></span><span class="cpb"><button class="sm" onclick="xnBox('${q.id}')">تعديل</button><button class="sm g" onclick="delXin('${q.id}')">حذف</button></span></div>`).join('');
+const xnOpen=d=>{FO['n'+d.slice(0,4)]=FO['n'+d.slice(0,7)]=true};
+function xnBox(id){const q=(db.xin||[]).find(x=>x.id===id);if(!q)return toast('هذا المبلغ محذوف');
+ sheet(`<h3>تعديل الإيراد الإضافي</h3><label>المبلغ (د.ع)<input id="xna" type="text" inputmode="text" autocomplete="off" value="${esc(q.a)}" oninput="mh(this)"><small class="mut">= ${money(q.a)} د.ع</small></label><label>التاريخ<input id="xnd" type="date" value="${esc(q.d)}"></label><p class="mut">يُحسب في دخل المستثمر لشهر هذا التاريخ.</p><div class="fr"><button class="btn" onclick="xnSave('${id}')">حفظ التعديل</button><button class="btn s" onclick="closeSheet()">إغلاق</button></div>`)}
+function xnSave(id){const q=(db.xin||[]).find(x=>x.id===id),a=+pm($('#xna').value),d=$('#xnd').value;if(!q){closeSheet();return toast('هذا المبلغ محذوف')}if(!(a>0)||!d)return toast('اكتب المبلغ والتاريخ');
+ Object.assign(q,{a,d,_t:Date.now()});xnOpen(d);closeSheet();save();const y=scrollY;r();scrollTo(0,y);toast('حُفظ التعديل في '+mLb(d.slice(0,7)))}
+function addXin(){const d=$('#xid').value,a=+pm($('#xia').value);if(!d||!a)return toast('اكتب التاريخ والمبلغ');db.xin=db.xin||[];db.xin.push({id:uid(),d,a,_t:Date.now()});mo=d.slice(0,7);xnOpen(d);save();r();toast('أُضيف المبلغ إلى دخل المستثمر')}
 function delXin(id){ask('حذف هذا المبلغ الإضافي؟',()=>{db.xin=(db.xin||[]).filter(x=>x.id!==id);save();r()})}
 const addM=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+String(m).padStart(2,'0')};
 function mSer(){const A=evs();return [-5,-4,-3,-2,-1,0].map(n=>{const m=addM(mo,n);return{m,t:mSum(A.filter(e=>e.d.slice(0,7)===m),m)}})}
@@ -1048,7 +1056,7 @@ function vMon(){
 <h4>مقياس التحسن مقارنةً بالشهر السابق</h4><div class="gg">${gauges}</div><p class="mut">الأعمدة آخر 6 أشهر (الأخير هو الشهر المختار) وتُقارن بالصافي بعد المصاريف.</p>
 <div class="tw"><table><thead><tr><th></th><th>قبل المصاريف</th><th>حصته من المصاريف</th><th>الصافي</th></tr></thead><tbody>${t.od.map(n=>`<tr><td>${esc(n)}</td><td>${mr(t.o[n]||0)}</td><td>0</td><td>${mr(t.o[n]||0)}</td></tr>`).join('')}<tr><td>${esc(own())}</td><td>${mr(t.ga)}</td><td>${mr(t.xa)}</td><td>${mr(t.an)}</td></tr><tr><td>المستثمر${t.xe>0?'<br><small class="mut">منها إيرادات إضافية '+mr(t.xe)+'</small>':''}</td><td>${mr(t.gi)}</td><td>${mr(t.xi)}</td><td>${mr(t.in)}</td></tr></tbody></table></div>
 <p class="mut">المصاريف تُوزَّع بين ${esc(own())} والمستثمر بنسبة ${100-(db.inv??50)}% و${db.inv??50}%، ولا يتحمّل الطبيب الآخر منها شيئاً. حصة الطبيب الآخر تبقى كاملة.</p>
-<div class="cd"><b>إيرادات إضافية</b> <small class="mut">(مبالغ خارج النظام)</small><p class="mut">مبالغ لا يمكن إدخالها في الأقسام، مثل حسابات أو مرضى قدامى. تُضاف بالكامل إلى دخل المستثمر في شهر تاريخها، ولا تُحسب منها نسبة لأي طبيب.</p><div class="two"><label>التاريخ<input id="xid" type="date" value="${today()}"></label><label>المبلغ (د.ع)<input id="xia" type="text" inputmode="text" placeholder="مثال: 25000 أو 25 ألف" oninput="mh(this)"><small class="mut"></small></label></div><button class="btn" onclick="addXin()">➕ إضافة إلى دخل المستثمر</button>${(()=>{const xl=(db.xin||[]).filter(q=>q.d&&q.d.slice(0,7)===mo).sort((a,b)=>b.d.localeCompare(a.d));return xl.length?`<div class="tw"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th></th></tr></thead><tbody>${xl.map(q=>`<tr><td>${q.d}</td><td>${mr(q.a)}</td><td><button class="sm g" onclick="delXin('${q.id}')">حذف</button></td></tr>`).join('')}<tr class="tot"><td>المجموع</td><td>${mr(t.xe)}</td><td></td></tr></tbody></table></div>`:'<p class="mut">لا إيرادات إضافية في هذا الشهر.</p>'})()}</div>
+<div class="cd"><b>إيرادات إضافية</b> <small class="mut">(مبالغ خارج النظام)</small><p class="mut">مبالغ لا يمكن إدخالها في الأقسام، مثل حسابات أو مرضى قدامى. تُضاف بالكامل إلى دخل المستثمر في شهر تاريخها، ولا تُحسب منها نسبة لأي طبيب.</p><div class="two"><label>التاريخ<input id="xid" type="date" value="${today()}"></label><label>المبلغ (د.ع)<input id="xia" type="text" inputmode="text" placeholder="مثال: 25000 أو 25 ألف" oninput="mh(this)"><small class="mut"></small></label></div><button class="btn" onclick="addXin()">➕ إضافة إلى دخل المستثمر</button><h4>سجل الإيرادات الإضافية</h4>${folds('n',(db.xin||[]).filter(q=>q.d),q=>q.d,xnC,l=>money(sum(l,'a')),xnR)||'<p class="mut">لا إيرادات إضافية مسجلة بعد.</p>'}</div>
 <div class="cd"><b>تقرير المستثمر (PDF)</b><p class="mut">ملف للاطلاع فقط عن الشهر المختار: ملخص حصة المستثمر وتحسنها، والدخل اليومي، والديون، والمصاريف. أرسله له بواتساب أو تيليجرام بعد كل شهر.</p><label class="ck"><input type="checkbox" id="rpn">إظهار أسماء المرضى في تقرير الديون</label><button class="btn" onclick="invPdf()">📄 إنشاء تقرير المستثمر</button></div>
 <div class="cd"><b>إرسال الملخص عبر واتساب</b><label>رقم المستلم (اختياري)<input id="mph" type="tel" dir="ltr" value="${esc(db.mph||'')}" placeholder="07701234567"></label><button class="btn" onclick="mWa()">💬 إرسال الملخص</button></div>`}
 const TRAPP='tabasam';
@@ -2442,7 +2450,7 @@ function rcMnu(id){const x=db.recs.find(q=>q.id===id);if(!x)return;
 if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('#nav').offsetHeight;if(h)document.documentElement.style.setProperty('--nh',h+'px')}).observe($('#nav'));
 
 /* التحديث التلقائي */
-const APPV='2026.12.31-5';let upT=Date.now();
+const APPV='2027.01.01-1';let upT=Date.now();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{})}
 async function upChk(){
  if(!navigator.onLine||location.protocol!=='https:')return;
